@@ -4,13 +4,11 @@
     // Worker name shown in the Cloudflare dashboard and in the workers.dev URL.
     "name": "calebsponheim-website",
 
-    // Pin runtime behavior to a specific date. Bump periodically (see
-    // https://developers.cloudflare.com/workers/configuration/compatibility-dates/)
-    // — nothing here depends on flags newer than this, so it's safe to move forward.
-    "compatibility_date": "2026-07-19",
+    // Review new runtime defaults and run the production browser tests before bumping.
+    // https://developers.cloudflare.com/workers/configuration/compatibility-dates/
+    "compatibility_date": "2026-12-08",
 
-    // Keep a small Worker entrypoint so host-level behavior (www -> apex) is
-    // handled before static assets are served.
+    // Canonical HTTPS redirects run before serving static assets.
     "main": "src/worker.js",
 
     // Astro builds a fully static site into dist/. The Worker delegates all
