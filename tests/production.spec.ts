@@ -1,6 +1,16 @@
 import { test, expect } from '@playwright/test';
+import worker from '../src/worker.js';
 
 test.skip(process.env.SITE_TEST_MODE === 'dev', 'Requires built Cloudflare assets');
+
+test('public host redirects preserve the path and query and use HTTPS', async () => {
+    // The local Wrangler proxy rewrites same-host HTTPS redirects to HTTP.
+    for (const origin of ['http://calebsponheim.com', 'http://www.calebsponheim.com', 'https://www.calebsponheim.com']) {
+        const response = await worker.fetch(new Request(`${origin}/about/?source=redirect`), {});
+        expect(response.status).toBe(301);
+        expect(response.headers.get('location')).toBe('https://calebsponheim.com/about/?source=redirect');
+    }
+});
 
 test('production responses carry security headers, including the 404', async ({ request }) => {
     for (const route of ['/', '/projects/', '/this-route-does-not-exist/']) {
