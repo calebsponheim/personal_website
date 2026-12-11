@@ -88,30 +88,15 @@ Schema lives in [src/content.config.ts](src/content.config.ts) and is the source
 - `canonicalUrl` — set when a post was published elsewhere first (Substack etc.); the post page renders an "Originally published at…" note and the URL is used for the `<link rel="canonical">`.
 - `tags: ["AI", "lemon"]` — render through `tagSlug()` for any URL.
 
-## Theming and layout tokens
+## Editorial design system
 
-Every color is a CSS custom property on `:root` in [global.css](src/styles/global.css), and dark mode is a single `@media (prefers-color-scheme: dark)` block that redefines only those tokens — no component carries a dark-specific rule. **Don't hardcode a hex value in a component**; if you need a new shade, add a token. `--color-surface` / `--color-surface-hover` are the raised surfaces (tag pills, code blocks, callouts).
+The shared editorial stylesheet, generated tokens, and Departure Mono font are checked in under [src/styles/editorial/](src/styles/editorial/). [Layout.astro](src/layouts/Layout.astro) imports the export, supplies the page landmarks, and wraps bare Markdown pages in the shared prose class. The site can build without the design-system checkout.
 
-`--color-text-muted` is darker than a typical muted grey on purpose: it has to clear 4.5:1 against `--color-surface`, not just against white, because muted text sits on grey pills. It currently measures 6.13:1 on the page background and 5.58:1 on a surface.
+Keep colors and typography tied to semantic tokens. The export follows the operating system’s light/dark preference. Use `ds-title`, `ds-prose`, and the plain HTML content-list patterns for new publishing surfaces. Keep prose left-aligned to the outer content gutter. Departure Mono serves the interface, and the proportional reading stack serves headings and prose. Open Graph renders continue using the local Inter font.
 
-**Two width tokens.** `--content-width` (52rem) is the outer column shared by the header, `<main>`, and the footer. `--prose-width` (38rem) is the long-form measure. Article containers use `max-width: var(--prose-width)` with `margin: 0` — **left-aligned, not centred** — so an `h1` sits at the same x-position on every page. Centring them made the heading jump horizontally when navigating from an index into a detail page.
+The page shell includes a skip link with a focusable main target. Preserve visible keyboard focus, 44px primary targets, announcement of project reorders, and an accessible notice when a link opens another tab. Keep interaction order consistent with reading order.
 
-Bare Markdown pages (`about.md`) have no wrapper element to constrain, so they opt in with `variant: prose` in frontmatter, which puts `.prose-page` on `<main>`. The CSS caps `main.prose-page > *` — the *children*, not `<main>` — because narrowing `<main>` would let its `margin: 0 auto` re-center the column and break alignment with the header and footer.
-
-## Accessibility baseline
-
-Things already in place that are easy to regress:
-
-- A skip link in [Layout.astro](src/layouts/Layout.astro) targeting `<main id="main">`.
-- One global `:focus-visible` ring in `global.css`. Don't add `outline: none` anywhere.
-- `.visually-hidden` for screen-reader-only text. External links pair an `aria-hidden` `↗` with a visually-hidden "(opens in a new tab)".
-- Nav and footer links are padded to 44px tall. Keep interactive targets at or above 24px (WCAG 2.5.8) and prefer 44px.
-- The `/projects` sort control announces reorders through an `aria-live="polite"` status element.
-- A `prefers-reduced-motion` block neutralizes transitions and animations.
-
-## Typography
-
-Inter is the shared family for headings, long-form prose, and UI. Astro configures it in [astro.config.mjs](astro.config.mjs), [Layout.astro](src/layouts/Layout.astro) preloads it, and [global.css](src/styles/global.css) applies it site-wide. The Open Graph renderer uses a local Inter font. Keep headings free of eyebrows and use sentence case for UI labels.
+To refresh the snapshot, run `npm run export:editorial -- /absolute/path/to/personal_website/src/styles/editorial` in the shared design-system checkout. Verify the exported files from that directory with `shasum -a 256 -c SHA256SUMS`, then run the site checks above.
 
 ## Code style
 

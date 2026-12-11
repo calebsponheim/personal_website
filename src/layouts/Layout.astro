@@ -1,5 +1,6 @@
 ---
-import { Font } from "astro:assets";
+import "../styles/editorial/tokens.css";
+import "../styles/editorial/editorial.css";
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -72,7 +73,6 @@ const absoluteImage = Astro.site
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" href="/favicon.ico" />
         <meta name="generator" content={Astro.generator} />
-        <Font cssVariable="--font-inter" preload />
 
         <!-- Primary SEO -->
         <title>{pageTitle}</title>
@@ -122,14 +122,11 @@ const absoluteImage = Astro.site
             href="/rss.xml"
         />
     </head>
-    <body>
-        <a class="skip-link" href="#main">Skip to content</a>
+    <body class="ds-site">
+        <a class="ds-skip" href="#main">Skip to content</a>
         <Header />
-        <main
-            id="main"
-            class={pageVariant === "prose" ? "prose-page" : undefined}
-        >
-            <slot />
+        <main id="main" class="ds-container ds-main" tabindex="-1">
+            {pageVariant === "prose" ? <div class="ds-prose"><slot /></div> : <slot />}
         </main>
         <Footer />
     </body>

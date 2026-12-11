@@ -9,69 +9,18 @@ const socialLinks = [
 ];
 ---
 
-<footer class="site-footer">
-    <p class="copyright">© {year} Caleb Sponheim</p>
-    <nav class="social" aria-label="Social profiles">
-        <ul>
+<footer class="ds-footer">
+    <div class="ds-container">
+        <p>© {year} Caleb Sponheim</p>
+        <nav class="ds-nav" aria-label="Social profiles">
             {
                 socialLinks.map((link) => (
-                    <li>
-                        <a
-                            href={link.href}
-                            rel="me noopener noreferrer"
-                            target="_blank"
-                        >
-                            {link.label}
-                        </a>
-                    </li>
+                    <a href={link.href} rel="me noopener noreferrer" target="_blank">
+                        {link.label}
+                        <span class="ds-sr-only"> (opens in a new tab)</span>
+                    </a>
                 ))
             }
-        </ul>
-    </nav>
+        </nav>
+    </div>
 </footer>
-
-<style>
-    .site-footer {
-        max-width: var(--content-width);
-        margin: 4rem auto 0;
-        padding: 1.5rem;
-        border-top: 1px solid var(--color-border);
-        color: var(--color-text-muted);
-        font-size: 0.875rem;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem 1.5rem;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .site-footer .copyright {
-        margin: 0;
-    }
-
-    .social ul {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.25rem 1rem;
-    }
-
-    /* Footer links were only 17px tall — under the 24x24 minimum in WCAG
-       2.5.8. Pad them to 44px without shifting the baseline layout. */
-    .social a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-    }
-
-    /* Middot separator between links. The `/ ""` half of the `content` value
-       gives the pseudo-element empty alt text so assistive tech ignores it. */
-    .social li + li::before {
-        content: "·" / "";
-        margin-right: 1rem;
-        color: var(--color-text-muted);
-    }
-</style>
