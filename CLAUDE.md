@@ -15,7 +15,7 @@ npm run test:e2e:ui  # Playwright UI mode
 npm run pw:codegen   # Record interactions against the dev server
 ```
 
-Use Node **22.23.4** from `.node-version` and npm **10.9.9**. GitHub Actions and Cloudflare Builds read the shared Node version file. Use `npm ci` for reproducible installs.
+Use Node **22.24.0** from `.node-version` and npm **10.9.9**. GitHub Actions and Cloudflare Builds read the shared Node version file. Use `npm ci` for reproducible installs.
 
 Playwright starts `npm run preview:worker` (Wrangler's local runtime) by default, serving the built `dist/` with Cloudflare asset headers and redirects. Run `npm run build` first. Production tests do not reuse an existing server. `npm run test:e2e:dev` explicitly opts into Astro dev for interactive work.
 
