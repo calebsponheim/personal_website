@@ -3,30 +3,52 @@ import Navigation from "./Navigation.astro";
 import Logo from "./Logo.astro";
 ---
 
-<header class="site-header">
-    <a class="logo-link" href="/" aria-label="Caleb Sponheim — home">
-        <Logo />
-    </a>
-    <Navigation />
+<header class="ds-header">
+    <div class="ds-container">
+        <a class="brand ds-action" href="/" aria-label="Caleb Sponheim — home">
+            <Logo />
+            <span>Caleb Sponheim</span>
+        </a>
+        <div class="header-controls">
+            <Navigation />
+            <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle hidden>Dark</button>
+        </div>
+    </div>
 </header>
 
 <style>
-    .site-header {
-        max-width: var(--content-width);
-        margin: 0 auto;
-        padding: 1.5rem 1.5rem 0;
-        display: flex;
-        /* Logo pinned left, nav right; align centers so the mark sits level with the links. */
-        justify-content: space-between;
-        align-items: center;
-        /* Let the nav wrap under the logo on narrow screens instead of overflowing. */
-        flex-wrap: wrap;
-        gap: 1rem;
+    .brand {
+        gap: var(--ds-spacing-3);
+        text-decoration: none;
+        color: var(--color-text);
     }
 
-    .logo-link {
-        /* Shrink-wrap the anchor to the mark so its click target isn't oversized. */
-        display: inline-flex;
-        flex: none;
+    .brand:hover { text-decoration: underline; }
+    .header-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--ds-spacing-2) var(--ds-spacing-4);
     }
+
+    .header-controls :global(.ds-nav) { column-gap: var(--ds-spacing-3); }
+
+    .theme-toggle {
+        min-block-size: var(--ds-size-control-touch);
+        padding-inline: var(--ds-spacing-2);
+        font: inherit;
+        color: var(--ds-color-text-accent);
+        background: var(--ds-color-surface-default);
+        border: 1px solid var(--ds-color-border-strong);
+        cursor: pointer;
+    }
+
+    .theme-toggle:hover { background: var(--ds-color-surface-hover); }
+
+    .theme-toggle[aria-pressed="true"] {
+        color: var(--ds-color-text-on-accent);
+        background: var(--ds-color-accent-primary);
+    }
+
+    .theme-toggle[aria-pressed="true"]:hover { background: var(--ds-color-accent-hover); }
 </style>

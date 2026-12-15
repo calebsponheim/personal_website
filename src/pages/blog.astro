@@ -31,7 +31,7 @@ function readingTimeMinutes(body: string) {
     title="Blog · Caleb Sponheim"
     description="Essays and notes on applied research, AI, and design."
 >
-    <h1>Blog</h1>
+    <h1 class="ds-title">Blog</h1>
 
     {
         posts.length === 0 ? (
@@ -137,7 +137,6 @@ function readingTimeMinutes(body: string) {
         height: auto;
         aspect-ratio: 16 / 9;
         object-fit: cover;
-        border-radius: 0.5rem;
         /* Several covers are black-line art on white. Without a border they
            dissolve into the page background and read as empty space. */
         border: 1px solid var(--color-border);
@@ -188,7 +187,7 @@ function readingTimeMinutes(body: string) {
         display: inline-block;
         padding: 0.25rem 0.625rem;
         background: var(--color-surface);
-        border-radius: 999px;
+        border: 1px solid var(--color-border);
         color: var(--color-text-muted);
         text-decoration: none;
         font-size: 0.8rem;

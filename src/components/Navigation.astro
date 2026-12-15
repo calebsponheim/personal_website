@@ -1,5 +1,13 @@
 ---
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const readingSection = currentPath === "/tags" || currentPath.startsWith("/tags/");
+
+function currentFor(href: string) {
+    if (currentPath === href) return "page";
+    if (href === "/blog" && readingSection) return "location";
+    if (href !== "/" && currentPath.startsWith(`${href}/`)) return "location";
+    return undefined;
+}
 
 const links = [
     { href: "/", label: "Home" },
@@ -9,49 +17,15 @@ const links = [
 ];
 ---
 
-<nav class="primary-nav" aria-label="Primary">
+<nav class="ds-nav" aria-label="Primary">
     {
         links.map(({ href, label }) => (
             <a
                 href={href}
-                aria-current={currentPath === href ? "page" : undefined}
+                aria-current={currentFor(href)}
             >
                 {label}
             </a>
         ))
     }
 </nav>
-
-<style>
-    .primary-nav {
-        display: flex;
-        gap: 1.5rem;
-        flex-wrap: wrap;
-        align-items: center;
-    }
-
-    .primary-nav a {
-        color: var(--color-text);
-        text-decoration: none;
-        font-size: 0.95rem;
-        /* Pad the link out to a 44px-tall touch target without changing
-           its visual size. The negative inline margin cancels the extra
-           horizontal padding so the 1.5rem gap still reads as 1.5rem. */
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        padding: 0 0.375rem;
-        margin: 0 -0.375rem;
-    }
-
-    .primary-nav a:hover {
-        text-decoration: underline;
-        text-underline-offset: 4px;
-    }
-
-    .primary-nav a[aria-current="page"] {
-        font-weight: 600;
-        text-decoration: underline;
-        text-underline-offset: 4px;
-    }
-</style>

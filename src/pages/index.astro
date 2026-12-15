@@ -18,30 +18,31 @@ const { availability } = homepageCopy.frontmatter;
     description="Caleb Sponheim leads AI work at Nielsen Norman Group, where he teaches people to design products that use AI and tests AI tools on everyday tasks."
 >
     <div class="home">
-        <Image
-            src={portrait}
-            alt="Portrait of Caleb Sponheim"
-            widths={[200, 400, 600]}
-            sizes="(min-width: 720px) 192px, 88px"
-            class="portrait"
-        />
+        <div class="portrait">
+            <Image
+                src={portrait}
+                alt="Portrait of Caleb Sponheim"
+                widths={[200, 400, 600]}
+                sizes="(min-width: 768px) 300px, 184px"
+            />
+        </div>
 
         <div class="content">
-            <h1>Caleb Sponheim, PhD</h1>
+            <h1 class="ds-title">Caleb Sponheim, PhD</h1>
 
-            <div class="proposition">
+            <div class="ds-prose">
                 <homepageCopy.Content />
             </div>
 
             <p class="actions">
-                <a href={RESUME_URL}>View résumé</a>
+                <a class="ds-action" href={RESUME_URL}>View résumé (PDF)</a>
             </p>
         </div>
     </div>
 
     <section class="contact" aria-labelledby="get-in-touch">
         <h2 id="get-in-touch">Get in touch</h2>
-        {availability && <p class="availability">{availability}</p>}
+        {availability && <p class="ds-lede">{availability}</p>}
         <p>
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         </p>
@@ -51,78 +52,67 @@ const { availability } = homepageCopy.frontmatter;
 <style>
     .home {
         display: grid;
-        gap: 1rem;
+        gap: var(--ds-spacing-6);
         align-items: start;
     }
 
     .portrait {
-        width: 5.5rem;
-        height: 5.5rem;
-        object-fit: cover;
-        border-radius: 50%;
+        /* The matte supplies color only where the stepped edge extends beyond the photo. */
+        background: url("../assets/portrait-matte.svg") center / 100% 100% no-repeat;
+        mask: url("../assets/portrait-matte.svg") center / 100% 100% no-repeat;
+        display: block;
+        width: min(100%, 11.5rem);
+        height: auto;
     }
 
-    @media (min-width: 720px) {
+    .portrait img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    @media (min-width: 48rem) {
         .home {
-            grid-template-columns: minmax(0, 1fr) 12rem;
+            grid-template-columns: minmax(0, 1fr) minmax(12rem, 18.75rem);
             grid-template-areas: "content portrait";
-            gap: 3rem;
+            gap: var(--ds-spacing-12);
         }
 
-        .content {
-            grid-area: content;
-        }
-
-        .portrait {
-            grid-area: portrait;
-            width: 100%;
-            height: auto;
-            border-radius: 0;
-        }
+        .content { grid-area: content; }
+        .portrait { grid-area: portrait; width: 100%; }
     }
 
-    h1 {
-        font-size: clamp(1.875rem, 4vw, 2.5rem);
-        margin-bottom: 1rem;
+    .content h1 {
+        max-inline-size: none;
+        text-wrap: wrap;
     }
 
-    .proposition {
-        max-width: var(--prose-width);
-        font-size: 1.125rem;
-    }
-
-    .actions {
-        margin: 0;
-    }
+    .actions { margin: var(--ds-spacing-6) 0 0; }
 
     .actions a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
+        padding-inline: var(--ds-spacing-4);
+        background: var(--ds-color-accent-primary);
+        color: var(--ds-color-text-on-accent);
+        text-decoration: none;
+    }
+
+    .actions a:hover {
+        background: var(--ds-color-accent-hover);
+        text-decoration: underline;
     }
 
     .contact {
         max-width: var(--prose-width);
-        margin-top: 2rem;
-        padding-top: 1.5rem;
+        margin-top: var(--ds-spacing-10);
+        padding-top: var(--ds-spacing-6);
         border-top: 1px solid var(--color-border);
     }
 
     .contact h2 {
-        margin: 0 0 0.5rem;
-        font-size: 1.25rem;
-        font-weight: 600;
+        margin: 0 0 var(--ds-spacing-2);
+        font: var(--ds-font-size-editorial-subheading)/var(--ds-font-leading-snug) var(--ds-font-family-reading);
     }
 
-    .contact p {
-        margin: 0 0 0.75rem;
-    }
-
-    .contact p:last-child {
-        margin: 0;
-    }
-
-    .contact a {
-        overflow-wrap: anywhere;
-    }
+    .contact p { margin: 0; }
+    .contact p + p { margin-top: var(--ds-spacing-3); }
 </style>

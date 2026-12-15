@@ -139,3 +139,61 @@ test('the skip link targets the main landmark', async ({ page }) => {
   expect(box).not.toBeNull();
   expect(box!.y).toBeGreaterThanOrEqual(0);
 });
+
+test('editorial pages reflow at 320px in both system themes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 750 });
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const route of [
+      '/',
+      '/projects/',
+      '/projects/interactive-art/',
+      '/blog/lemon-lessons-pt-2-why-we-didnt-just-download-an-agent/',
+    ]) {
+      await page.goto(route);
+      await expect(page.locator('main h1')).toBeVisible();
+      const dimensions = await page.evaluate(() => ({
+        content: document.documentElement.scrollWidth,
+        viewport: document.documentElement.clientWidth,
+      }));
+      expect(dimensions.content, route).toBeLessThanOrEqual(dimensions.viewport);
+      await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);
+    }
+  }
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('projects stay in curated order and their links still work', async ({ page }) => {
+    await page.goto('/projects/');
+    await expect(page.getByLabel('Sort by')).toBeHidden();
+    await expect(page.locator('[data-project-list] .project-title').first()).toHaveText(/PROVE/);
+    await page.getByRole('link', { name: /^PROVE/ }).click();
+    await expect(page).toHaveURL(/\/projects\/prove\/$/);
+    await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'location');
+  });
+});
+
+test('dark mode follows the system until changed and persists across pages', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Dark mode' });
+  const root = page.locator('html');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).toHaveCSS('color-scheme', 'light');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+
+  await page.goto('/projects/');
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await toggle.click();
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+});
