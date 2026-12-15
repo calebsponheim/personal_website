@@ -19,7 +19,7 @@
         const isDark = () => root.dataset.theme
             ? root.dataset.theme === "dark"
             : systemTheme.matches;
-        const syncToggle = () => toggle.setAttribute("aria-pressed", String(isDark()));
+        const syncToggle = () => toggle.setAttribute("aria-checked", String(isDark()));
 
         toggle.addEventListener("click", () => {
             const theme = isDark() ? "light" : "dark";

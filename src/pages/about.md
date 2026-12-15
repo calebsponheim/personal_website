@@ -9,7 +9,7 @@ variant: prose
 
 Hi, I'm Caleb.
 
-I'm a Senior Experience Specialist and the AI Lead at [NN/G](https://www.nngroup.com/people/caleb-sponheim/). I study AI to understand how best to use it, and how best to design high quality AI experiences.
+I'm the AI Lead at [NN/G](https://www.nngroup.com/people/caleb-sponheim/), where my appointment as Principal Experience Specialist takes effect in January 2027. I study AI to understand how best to use it, and how best to design high quality AI experiences.
 
 ## AI work
 
