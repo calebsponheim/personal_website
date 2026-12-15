@@ -174,3 +174,26 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'location');
   });
 });
+
+test('dark mode follows the system until changed and persists across pages', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Dark mode' });
+  const root = page.locator('html');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).toHaveCSS('color-scheme', 'light');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+
+  await page.goto('/projects/');
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await toggle.click();
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+});

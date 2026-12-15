@@ -66,7 +66,7 @@
   font-size: clamp(var(--ds-font-size-editorial-heading), 5.8vw, var(--ds-font-size-editorial-display));
   font-weight: var(--ds-font-weight-regular);
   line-height: var(--ds-font-leading-tight);
-  letter-spacing: -0.028em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 

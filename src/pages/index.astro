@@ -18,13 +18,14 @@ const { availability } = homepageCopy.frontmatter;
     description="Caleb Sponheim leads AI work at Nielsen Norman Group, where he teaches people to design products that use AI and tests AI tools on everyday tasks."
 >
     <div class="home">
-        <Image
-            src={portrait}
-            alt="Portrait of Caleb Sponheim"
-            widths={[200, 400, 600]}
-            sizes="(min-width: 768px) 300px, 184px"
-            class="portrait"
-        />
+        <div class="portrait">
+            <Image
+                src={portrait}
+                alt="Portrait of Caleb Sponheim"
+                widths={[200, 400, 600]}
+                sizes="(min-width: 768px) 300px, 184px"
+            />
+        </div>
 
         <div class="content">
             <h1 class="ds-title">Caleb Sponheim, PhD</h1>
@@ -56,8 +57,17 @@ const { availability } = homepageCopy.frontmatter;
     }
 
     .portrait {
+        /* The matte supplies color only where the stepped edge extends beyond the photo. */
+        background: url("../assets/portrait-matte.svg") center / 100% 100% no-repeat;
+        mask: url("../assets/portrait-matte.svg") center / 100% 100% no-repeat;
         display: block;
         width: min(100%, 11.5rem);
+        height: auto;
+    }
+
+    .portrait img {
+        display: block;
+        width: 100%;
         height: auto;
     }
 

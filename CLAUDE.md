@@ -92,7 +92,7 @@ Schema lives in [src/content.config.ts](src/content.config.ts) and is the source
 
 The shared editorial stylesheet, generated tokens, and Departure Mono font are checked in under [src/styles/editorial/](src/styles/editorial/). [Layout.astro](src/layouts/Layout.astro) imports the export, supplies the page landmarks, and wraps bare Markdown pages in the shared prose class. The site can build without the design-system checkout.
 
-Keep colors and typography tied to semantic tokens. The export follows the operating system’s light/dark preference. Use `ds-title`, `ds-prose`, and the plain HTML content-list patterns for new publishing surfaces. Keep prose left-aligned to the outer content gutter. Departure Mono serves the interface, and the proportional reading stack serves headings and prose. Open Graph renders continue using the local Inter font.
+Keep colors and typography tied to semantic tokens. The export follows the operating system’s light/dark preference until the reader changes it. The external `public/theme.js` applies the stored choice before paint and enables the header toggle. Use `ds-title`, `ds-prose`, and the plain HTML content-list patterns for new publishing surfaces. Keep prose left-aligned to the outer content gutter. Departure Mono serves the interface, headings, and prose through distinct type roles. Open Graph renders continue using the local Inter font.
 
 The page shell includes a skip link with a focusable main target. Preserve visible keyboard focus, 44px primary targets, announcement of project reorders, and an accessible notice when a link opens another tab. Keep interaction order consistent with reading order.
 

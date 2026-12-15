@@ -1,8 +1,8 @@
 # Design system for the personal site
 
-The local demo uses the editorial export from design-system commit `7d61bcc7a398dda53b0be5d0b45d03b534509c9d`. The stylesheet, token file, font, and licence are checked into `src/styles/editorial/` with a checksum manifest. See the editorial section of [CLAUDE.md](../CLAUDE.md) for the refresh procedure.
+The local demo uses the editorial export from design-system commit `8301893`. The stylesheet, token file, font, and licence are checked into `src/styles/editorial/` with a checksum manifest. See the editorial section of [CLAUDE.md](../CLAUDE.md) for the refresh procedure.
 
-The demo applies the shared shell across the site, the prose styles to About and the detail pages, and the content row to Projects. Production routes, publishing metadata, the résumé, and project order retain their existing content and behavior. The notes below record the original design exploration.
+The demo applies the shared shell across the site, the prose styles to About and the detail pages, and the content row to Projects. Production routes, publishing metadata, the résumé, and project order retain their existing content and behavior. The shipped direction uses Departure Mono throughout, a persistent light/dark toggle, and pixel-grid treatments for the mark and portrait. The notes below record the original design exploration.
 
 Use the system’s e-ink and amber EL modes to give the site a recognizable visual identity. Its square edges, fine rules, restrained use of inversion, and Departure Mono interface type already work together. Extend that vocabulary with proportional reading type, a public site shell, and templates for publishing work. The site should feel like a collection of work and writing with a consistent visual identity.
 

@@ -1,37 +1,11 @@
----
-// Caleb's personal mark: a single stroked "CS"-like curve.
-// The stroke uses `currentColor` rather than a hardcoded hex so the color is
-// driven by CSS `color` — this lets a surrounding link set a hover color on the
-// mark for free, while the default resolves to the global `--logo-color` knob.
-//
-// viewBox note: the source art's declared viewBox (0 0 511 361) clips the right
-// lobe, whose path coordinates reach ~533 (+6.5 for half the stroke ≈ 539.4).
-// This viewBox spans the full stroke bounds — x[0, 539.4], y[0, 361] — plus ~7
-// units of padding on every side, so nothing is cut off at any render size.
----
-
-<svg
-    class="logo"
-    viewBox="-7 -7 553 375"
-    fill="none"
-    role="img"
-    aria-label="Caleb Sponheim logo"
-    xmlns="http://www.w3.org/2000/svg"
->
-    <path
-        d="M179.977 6.5C54.3559 6.5 6.5 102.5 6.5 180.5C6.5 258.5 54.3559 354.5 179.977 354.5C337.5 354.5 305.599 180.5 419.257 180.5C532.914 180.5 532.914 354.5 419.257 354.5"
-        stroke="currentColor"
-        stroke-width="13"
-    />
+<svg class="logo" viewBox="0 0 31 22" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="currentColor" d="M8 1h4v1H8zM5 2h7v1H5zM4 3h6v1H4zM3 4h4v1H3zM2 5h4v1H2zM2 6h3v1H2zM2 7h2v1H2zM1 8h3v1H1zM1 9h3v1H1zM1 10h2v1H1zM20 10h6v1H20zM1 11h2v1H1zM19 11h8v1H19zM1 12h3v1H1zM18 12h4v1H18zM24 12h4v1H24zM1 13h3v1H1zM17 13h4v1H17zM25 13h3v1H25zM2 14h2v1H2zM17 14h3v1H17zM26 14h2v1H26zM2 15h3v1H2zM16 15h3v1H16zM26 15h2v1H26zM2 16h4v1H2zM15 16h4v1H15zM26 16h2v1H26zM3 17h4v1H3zM14 17h4v1H14zM25 17h3v1H25zM4 18h6v1H4zM12 18h5v1H12zM23 18h5v1H23zM5 19h11v1H5zM22 19h5v1H22zM8 20h6v1H8zM22 20h3v1H22z" />
 </svg>
 
 <style>
     .logo {
-        /* ~40px tall in the header; width tracks the aspect ratio automatically. */
-        height: 40px;
-        width: auto;
         display: block;
-        /* Single source of truth for the mark's color — see --logo-color in global.css. */
-        color: var(--logo-color);
+        inline-size: auto;
+        block-size: 1.375rem;
     }
 </style>

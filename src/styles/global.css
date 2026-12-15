@@ -6,7 +6,6 @@
   --color-bg: var(--ds-color-surface-default);
   --color-surface: var(--ds-color-surface-subtle);
   --color-surface-hover: var(--ds-color-surface-hover);
-  --logo-color: var(--ds-color-text-primary);
   --prose-width: var(--ds-size-container-prose);
 }
 

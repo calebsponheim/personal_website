@@ -6,10 +6,13 @@ import Logo from "./Logo.astro";
 <header class="ds-header">
     <div class="ds-container">
         <a class="brand ds-action" href="/" aria-label="Caleb Sponheim — home">
-            <span aria-hidden="true"><Logo /></span>
+            <Logo />
             <span>Caleb Sponheim</span>
         </a>
-        <Navigation />
+        <div class="header-controls">
+            <Navigation />
+            <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle hidden>Dark</button>
+        </div>
     </div>
 </header>
 
@@ -21,5 +24,31 @@ import Logo from "./Logo.astro";
     }
 
     .brand:hover { text-decoration: underline; }
-    .brand :global(.logo) { height: 1.5rem; }
+    .header-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--ds-spacing-2) var(--ds-spacing-4);
+    }
+
+    .header-controls :global(.ds-nav) { column-gap: var(--ds-spacing-3); }
+
+    .theme-toggle {
+        min-block-size: var(--ds-size-control-touch);
+        padding-inline: var(--ds-spacing-2);
+        font: inherit;
+        color: var(--ds-color-text-accent);
+        background: var(--ds-color-surface-default);
+        border: 1px solid var(--ds-color-border-strong);
+        cursor: pointer;
+    }
+
+    .theme-toggle:hover { background: var(--ds-color-surface-hover); }
+
+    .theme-toggle[aria-pressed="true"] {
+        color: var(--ds-color-text-on-accent);
+        background: var(--ds-color-accent-primary);
+    }
+
+    .theme-toggle[aria-pressed="true"]:hover { background: var(--ds-color-accent-hover); }
 </style>

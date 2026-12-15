@@ -87,13 +87,13 @@
   --ds-size-breakpoint-xl: 80rem;
   --ds-size-panel-dock: 20rem; /* Tallest an AppShell aside grows when it is docked at the bottom of a narrow screen (max-h-panel-dock). */
   --ds-size-panel-chart: 10rem; /* Height of a dashboard chart, plot and axis together (h-panel-chart). */
-  --ds-font-family-reading: Georgia, Cambria, 'Times New Roman', serif; /* Proportional face for editorial headings and continuous prose. */
+  --ds-font-family-reading: 'Departure Mono', ui-monospace, 'SF Mono', Menlo, monospace; /* Departure Mono for editorial headings and continuous prose. */
   --ds-font-family-sans: 'Departure Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --ds-font-family-mono: 'Departure Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --ds-font-size-reading: 1.25rem; /* Editorial prose and summaries. */
-  --ds-font-size-editorial-subheading: 1.625rem; /* Editorial section and content row titles. */
-  --ds-font-size-editorial-heading: 2.5rem; /* Minimum editorial page title size. */
-  --ds-font-size-editorial-display: 4.5rem; /* Maximum editorial page title size. */
+  --ds-font-size-reading: 1.125rem; /* Editorial prose and summaries. */
+  --ds-font-size-editorial-subheading: 1.375rem; /* Editorial section and content row titles. */
+  --ds-font-size-editorial-heading: 2rem; /* Minimum editorial page title size. */
+  --ds-font-size-editorial-display: 3.5rem; /* Maximum editorial page title size. */
   --ds-font-size-xs: 11px;
   --ds-font-size-sm: 14.667px;
   --ds-font-size-base: 14.667px;
@@ -101,7 +101,7 @@
   --ds-font-size-xl: 22px;
   --ds-font-size-2xl: 29.333px;
   --ds-font-size-3xl: 36.667px;
-  --ds-font-weight-editorial-strong: 700; /* Bold headings in proportional editorial text. */
+  --ds-font-weight-editorial-strong: 700; /* Emphasis in editorial prose and subheadings. */
   --ds-font-weight-regular: 400; /* The only weight Departure Mono has. */
   --ds-font-weight-medium: 400; /* Same as regular: emphasis comes from ink level and inversion, not weight. */
   --ds-font-weight-semibold: 400; /* Same as regular: emphasis comes from ink level and inversion, not weight. */
