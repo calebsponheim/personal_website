@@ -58,7 +58,7 @@ tests/smoke.spec.ts        Playwright smoke test
 
 **Projects sort by `order`, not date.** Unlike blog posts (sorted reverse-chronologically by `pubDate`), projects use a hand-set integer `order` field so the page tells a curated story. Spaced increments (10, 20, 30…) make reordering cheap without renumbering everything.
 
-**The `/projects` sort control.** `order` is the *default* ("Curated order"); readers can also sort by date in either direction. Because `dateLabel` is free text (`"Ongoing"`, `"2026–present"`) and can't be sorted, sorting reads separate numeric `startYear` / `endYear` frontmatter, emitted onto each `<li>` as data attributes. A missing `endYear` means "still running" and is substituted with an `ONGOING = 9999` sentinel so newest-first ranks live work above anything finished. **Add both fields whenever you add a project**, or it sorts as if it never ended. The control is progressively enhanced: it ships with `hidden`, the bundled script reveals it, and it reorders real DOM nodes (never CSS `order`) so tab order keeps matching visual order. It also reads and writes `?sort=`.
+**The `/projects` sort control.** `order` is the *default* ("Curated order"); readers can also sort by date in either direction. Because `dateLabel` is free text (`"Ongoing"`, `"2026–present"`) and can't be sorted, sorting reads separate numeric `startYear` / `endYear` frontmatter, emitted onto each `<li>` as data attributes. A missing `endYear` means "still running" and is substituted with an `ONGOING = 9999` sentinel so Recently active ranks live work above anything finished. **Add both fields whenever you add a project**, or it sorts as if it never ended. The control is progressively enhanced: it ships with `hidden`, the bundled script reveals it, and it reorders real DOM nodes (never CSS `order`) so tab order keeps matching visual order. It also reads and writes `?sort=`.
 
 **Copy in Markdown.** Home page prose lives in [src/copy/home.md](src/copy/home.md), imported as a module (`import * as homepageCopy from "../copy/home.md"`) rather than loaded as a content collection — `homepageCopy.Content` renders the body, `homepageCopy.frontmatter` carries the rest. `src/copy/` sits outside `src/pages/`, so it never becomes a route. The frontmatter supplies the availability line.
 
@@ -72,7 +72,7 @@ tests/smoke.spec.ts        Playwright smoke test
 
 **OG images are baked at build time.** Each non-draft post gets a PNG at `/og/{slug}.png` rendered by `astro-og-canvas` with dark gradient + blue accent bar. `Layout.astro` falls back to this URL when a post has no `heroImage`.
 
-**Reading time.** 225 wpm, computed inline in `blog.astro` and `[...slug].astro` from `post.body`. If you change the formula, change both.
+**Reading time.** 225 wpm, computed by `src/utils/posts.ts` for the writing index, topics, and post pages.
 
 **Slug = filename.** Astro's content collections use the entry's filename as `post.id`, which is also the URL slug (`/blog/{post.id}/`). Don't pass slugs around as a separate field.
 

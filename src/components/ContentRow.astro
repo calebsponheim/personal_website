@@ -1,0 +1,77 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"li"> {
+    href: string;
+    title: string;
+    summary?: string;
+    image?: ImageMetadata;
+    external?: boolean;
+}
+
+const { href, title, summary, image, external = false, ...attributes } = Astro.props;
+---
+
+<li class="ds-content-row" {...attributes}>
+    <a
+        class:list={["ds-content-link", { "has-image": image }]}
+        href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+    >
+        <div class="ds-content-copy">
+            <h2 class="ds-content-title">
+                <span>{title}</span>
+                {external && <><span aria-hidden="true"> ↗</span><span class="ds-sr-only"> (opens in a new tab)</span></>}
+            </h2>
+            {Astro.slots.has("meta") && <p class="ds-meta"><slot name="meta" /></p>}
+            {summary && <p class="ds-content-summary">{summary}</p>}
+        </div>
+        {image && (
+            <Image
+                src={image}
+                alt=""
+                widths={[96, 144, 192, 288]}
+                sizes="(min-width: 768px) 144px, (min-width: 400px) 96px, 64px"
+                class="row-thumbnail"
+            />
+        )}
+    </a>
+    {Astro.slots.has("after") && <div class="row-after"><slot name="after" /></div>}
+</li>
+
+<style>
+    .ds-content-link.has-image {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 4rem;
+    }
+
+    .ds-content-title > span:first-child { text-decoration: underline; text-underline-offset: 0.18em; }
+
+    .row-thumbnail {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+    }
+
+    .row-after { padding-block-end: var(--ds-spacing-4); }
+
+    @media (min-width: 25rem) {
+        .ds-content-link.has-image { grid-template-columns: minmax(0, 1fr) 6rem; }
+    }
+
+    @media (width < 48rem) {
+        .ds-content-link.has-image { row-gap: var(--ds-spacing-1); }
+        .has-image .ds-content-copy { display: contents; }
+        .has-image .ds-content-title, .has-image .ds-meta { grid-column: 1; }
+        .has-image .ds-content-summary { grid-column: 1 / -1; }
+        .row-thumbnail { grid-area: 1 / 2 / span 2; }
+    }
+
+    @media (min-width: 48rem) {
+        .ds-content-link.has-image { grid-template-columns: minmax(0, 1fr) 9rem; }
+    }
+</style>

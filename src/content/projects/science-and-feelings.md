@@ -36,8 +36,8 @@ Kelsey and I talk about bones, possums, robots, and vulnerability.
 ### 4. Science is a Pyramid Scheme
 **October 22, 2018**
 
-- [JP's UChicago Profile](https://psychology.uchicago.edu/directory/jonathan-riggle)
-- [JP's Lab](https://sites.google.com/site/prendergastlab/)
+- [JP’s research profile](https://orcid.org/0000-0001-7212-2654)
+- [Brian Prendergast’s University of Chicago profile](https://psychology.uchicago.edu/directory/brian-j-prendergast)
 - [Satchin Panda on 10-hour Diets](https://www.cell.com/cell-metabolism/fulltext/S1550-4131%2818%2930505-9)
 
 For more on the Platt method, see [strong inference](https://en.wikipedia.org/wiki/Strong_inference).

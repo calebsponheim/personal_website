@@ -1,6 +1,6 @@
 ---
 title: "Lemon"
-description: "An internal AI agent that answers questions and automates routine work at NN/G."
+description: "I designed and built NN/G’s internal AI agent, which answers staff questions and supports more than 10 live workflows."
 order: 20
 dateLabel: "2026–present"
 startYear: 2026

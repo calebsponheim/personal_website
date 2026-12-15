@@ -1,8 +1,7 @@
 ---
-import { Image } from "astro:assets";
+import BlogRow from "../components/BlogRow.astro";
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import { tagSlug } from "../utils/tags";
 
 // Fetch every post in the `blog` collection. Filter out drafts when
 // building for production, but show them in the dev server so you can
@@ -13,18 +12,6 @@ const posts = (
     })
 ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-});
-
-// ~225 words per minute is the conventional average reading speed used
-// by Medium, Substack, etc.
-function readingTimeMinutes(body: string) {
-    const words = body.split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.round(words / 225));
-}
 ---
 
 <Layout
@@ -32,183 +19,28 @@ function readingTimeMinutes(body: string) {
     description="Essays and notes on applied research, AI, and design."
 >
     <h1 class="ds-title">Blog</h1>
-
-    {
-        posts.length === 0 ? (
-            <p>Posts coming soon.</p>
-        ) : (
-            <ul class="post-list">
-                {posts.map((post) => {
-                    const minutes = readingTimeMinutes(post.body ?? "");
-                    return (
-                        <li class="post-item">
-                            <a
-                                href={`/blog/${post.id}/`}
-                                class:list={[
-                                    "post-link",
-                                    { "has-cover": !!post.data.heroImage },
-                                ]}
-                            >
-                                {post.data.heroImage && (
-                                    <Image
-                                        src={post.data.heroImage}
-                                        alt={post.data.heroImageAlt ?? ""}
-                                        widths={[200, 400, 600]}
-                                        sizes="(min-width: 560px) 192px, calc(100vw - 3rem)"
-                                        class="post-cover"
-                                    />
-                                )}
-                                <div class="post-text">
-                                    <h2>{post.data.title}</h2>
-                                    <p class="post-meta">
-                                        <time
-                                            datetime={post.data.pubDate.toISOString()}
-                                        >
-                                            {dateFormatter.format(
-                                                post.data.pubDate,
-                                            )}
-                                        </time>
-                                        <span class="dot" aria-hidden="true">
-                                            ·
-                                        </span>
-                                        <span>{minutes} min read</span>
-                                    </p>
-                                    {post.data.description && (
-                                        <p class="post-description">
-                                            {post.data.description}
-                                        </p>
-                                    )}
-                                </div>
-                            </a>
-                            {post.data.tags && post.data.tags.length > 0 && (
-                                <ul class="post-tags">
-                                    {post.data.tags.map((tag) => (
-                                        <li>
-                                            <a href={`/tags/${tagSlug(tag)}/`}>
-                                                #{tag}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </li>
-                    );
-                })}
-            </ul>
-        )
-    }
-
-    <p class="rss-link">
-        <a href="/rss.xml">Subscribe via RSS →</a>
-        <span class="dot" aria-hidden="true">·</span>
-        <a href="/tags">Browse by tag</a>
+    <p class="topic-link"><a class="ds-action" href="/tags/">Browse by topic</a></p>
+    {posts.length === 0 ? (
+        <p>Posts coming soon.</p>
+    ) : (
+        <ul class="ds-content-list" role="list">
+            {posts.map((post) => <BlogRow post={post} showTags />)}
+        </ul>
+    )}
+    <p class="blog-feed">
+        <a class="ds-action" href="/rss.xml">RSS feed</a>
+        <span class="ds-meta">Add the feed address to your reader.</span>
     </p>
 </Layout>
 
 <style>
-    .post-list {
-        list-style: none;
-        padding: 0;
-        margin: 2rem 0 0;
+    .topic-link { margin: 0 0 var(--ds-spacing-4); }
+
+    .blog-feed {
         display: flex;
-        flex-direction: column;
-        gap: 2.5rem;
-    }
-
-    .post-link {
-        display: grid;
-        gap: 0.75rem 1.25rem;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    /* Covers used to run the full 784px column at 16:9 — 441px tall, which
-       pushed every post title below the fold and inverted the hierarchy of a
-       page whose job is scanning titles. They're thumbnails now. */
-    @media (min-width: 560px) {
-        .post-link.has-cover {
-            grid-template-columns: 12rem minmax(0, 1fr);
-            align-items: start;
-        }
-    }
-
-    .post-cover {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 16 / 9;
-        object-fit: cover;
-        /* Several covers are black-line art on white. Without a border they
-           dissolve into the page background and read as empty space. */
-        border: 1px solid var(--color-border);
-    }
-
-    .post-item h2 {
-        margin: 0 0 0.25rem;
-        font-size: 1.35rem;
-        line-height: 1.3;
-        color: var(--color-link);
-    }
-
-    .post-link:hover h2 {
-        text-decoration: underline;
-        text-underline-offset: 4px;
-    }
-
-    .post-meta {
-        margin: 0 0 0.5rem;
-        color: var(--color-text-muted);
-        font-size: 0.9rem;
-        display: flex;
-        gap: 0.5rem;
+        flex-wrap: wrap;
         align-items: baseline;
-        flex-wrap: wrap;
-    }
-
-    .post-meta .dot {
-        opacity: 0.6;
-    }
-
-    .post-description {
-        margin: 0;
-        color: var(--color-text);
-        max-width: var(--prose-width);
-    }
-
-    .post-tags {
-        list-style: none;
-        padding: 0;
-        margin: 0.75rem 0 0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-
-    .post-tags a {
-        display: inline-block;
-        padding: 0.25rem 0.625rem;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        color: var(--color-text-muted);
-        text-decoration: none;
-        font-size: 0.8rem;
-    }
-
-    .post-tags a:hover {
-        background: var(--color-surface-hover);
-        color: var(--color-text);
-    }
-
-    .rss-link {
-        margin-top: 3rem;
-        padding-top: 1.5rem;
-        border-top: 1px solid var(--color-border);
-        font-size: 0.9rem;
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-    }
-
-    .rss-link .dot {
-        opacity: 0.6;
+        gap: 0 var(--ds-spacing-3);
+        margin-block: var(--ds-spacing-5) 0;
     }
 </style>

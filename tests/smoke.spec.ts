@@ -89,7 +89,7 @@ test('unknown routes use the custom not-found page', async ({ page }) => {
 test('the projects sort control reorders by date and is linkable', async ({ page }) => {
   await page.goto('/projects/');
 
-  const titles = page.locator('[data-project-list] .project-title');
+  const titles = page.locator('[data-project-list] .ds-content-title');
   const control = page.getByLabel('Sort by');
 
   // Server-rendered default is the hand-curated `order` sequence.
@@ -116,7 +116,7 @@ test('a chosen sort survives a fresh page load', async ({ page }) => {
 
   await expect(page.getByLabel('Sort by')).toHaveValue('oldest');
   await expect(
-    page.locator('[data-project-list] .project-title').first(),
+    page.locator('[data-project-list] .ds-content-title').first(),
   ).toHaveText(/Neuroscience Research/);
 });
 
@@ -168,35 +168,42 @@ test.describe('without JavaScript', () => {
   test('projects stay in curated order and their links still work', async ({ page }) => {
     await page.goto('/projects/');
     await expect(page.getByLabel('Sort by')).toBeHidden();
-    await expect(page.locator('[data-project-list] .project-title').first()).toHaveText(/PROVE/);
+    await expect(page.locator('[data-project-list] .ds-content-title').first()).toHaveText(/PROVE/);
     await page.getByRole('link', { name: /^PROVE/ }).click();
     await expect(page).toHaveURL(/\/projects\/prove\/$/);
     await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'location');
   });
 });
 
-test('dark mode follows the system until changed and persists across pages', async ({ page }) => {
+test('labeled theme choices follow the system and persist after selection', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  const toggle = page.getByRole('switch', { name: 'Dark mode' });
+  const light = page.getByRole('radio', { name: 'Light' });
+  const dark = page.getByRole('radio', { name: 'Dark' });
   const root = page.locator('html');
-  const thumb = toggle.locator('.theme-thumb');
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
-  await expect(root).toHaveCSS('color-scheme', 'light');
-  await expect(thumb).toHaveCSS('grid-column-start', '1');
+  await expect(light).toBeChecked();
 
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(dark).toBeChecked();
   await expect(root).toHaveCSS('color-scheme', 'dark');
-  await expect(thumb).toHaveCSS('grid-column-start', '2');
-  await toggle.press('Space');
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+
+  await dark.focus();
+  await dark.press('ArrowLeft');
+  await expect(light).toBeChecked();
   await expect(root).toHaveAttribute('data-theme', 'light');
 
   await page.goto('/projects/');
-  await expect(root).toHaveCSS('color-scheme', 'light');
-  await toggle.click();
+  await expect(light).toBeChecked();
+  await dark.locator('..').click();
   await page.reload();
+  await expect(dark).toBeChecked();
   await expect(root).toHaveAttribute('data-theme', 'dark');
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+});
+
+test('artwork videos are reachable through explicit watch links', async ({ page }) => {
+  await page.goto('/projects/interactive-art/');
+  const sectionNav = page.getByRole('navigation', { name: 'On this page' });
+  await sectionNav.getByRole('link', { name: 'Dark', exact: true }).click();
+  await expect(page).toHaveURL(/#dark$/);
+  await expect(page.getByRole('link', { name: /watch .+ on youtube/i })).toHaveCount(4);
 });

@@ -1,6 +1,6 @@
 ---
 title: "PROVE"
-description: "A way to test whether an AI tool is worth using for a specific task."
+description: "I developed a framework for evaluating AI tools at NN/G. In a first trial, drafting a weekly digest took a little over 10 minutes with AI, compared with about 25 minutes by hand."
 order: 10
 dateLabel: "2026"
 startYear: 2026

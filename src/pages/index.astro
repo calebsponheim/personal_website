@@ -18,6 +18,15 @@ const { availability } = homepageCopy.frontmatter;
     description="Caleb Sponheim leads AI work at Nielsen Norman Group, where he teaches people to design products that use AI and tests AI tools on everyday tasks."
 >
     <div class="home">
+        <div class="intro">
+            <h1 class="ds-title">Caleb Sponheim, PhD</h1>
+            <p class="ds-lede">I lead AI initiatives at <a href="https://www.nngroup.com/people/caleb-sponheim/">Nielsen Norman Group</a>.</p>
+            <div class="actions">
+                <a class="ds-action" href={RESUME_URL}>View résumé (PDF)</a>
+                <a class="ds-action" href={`mailto:${EMAIL}`}>Email Caleb</a>
+            </div>
+        </div>
+
         <div class="portrait">
             <Image
                 src={portrait}
@@ -27,25 +36,14 @@ const { availability } = homepageCopy.frontmatter;
             />
         </div>
 
-        <div class="content">
-            <h1 class="ds-title">Caleb Sponheim, PhD</h1>
-
-            <div class="ds-prose">
-                <homepageCopy.Content />
-            </div>
-
-            <p class="actions">
-                <a class="ds-action" href={RESUME_URL}>View résumé (PDF)</a>
-            </p>
+        <div class="bio ds-prose">
+            <homepageCopy.Content />
         </div>
     </div>
 
     <section class="contact" aria-labelledby="get-in-touch">
         <h2 id="get-in-touch">Get in touch</h2>
         {availability && <p class="ds-lede">{availability}</p>}
-        <p>
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-        </p>
     </section>
 </Layout>
 
@@ -74,29 +72,30 @@ const { availability } = homepageCopy.frontmatter;
     @media (min-width: 48rem) {
         .home {
             grid-template-columns: minmax(0, 1fr) minmax(12rem, 18.75rem);
-            grid-template-areas: "content portrait";
-            gap: var(--ds-spacing-12);
+            grid-template-areas: "intro portrait" "bio portrait";
+            column-gap: var(--ds-spacing-12);
         }
 
-        .content { grid-area: content; }
+        .intro { grid-area: intro; }
+        .bio { grid-area: bio; }
         .portrait { grid-area: portrait; width: 100%; }
     }
 
-    .content h1 {
+    .intro h1 {
         max-inline-size: none;
         text-wrap: wrap;
     }
 
-    .actions { margin: var(--ds-spacing-6) 0 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--ds-spacing-2) var(--ds-spacing-4); }
 
-    .actions a {
+    .actions a:first-child {
         padding-inline: var(--ds-spacing-4);
         background: var(--ds-color-accent-primary);
         color: var(--ds-color-text-on-accent);
         text-decoration: none;
     }
 
-    .actions a:hover {
+    .actions a:first-child:hover {
         background: var(--ds-color-accent-hover);
         text-decoration: underline;
     }
@@ -114,5 +113,4 @@ const { availability } = homepageCopy.frontmatter;
     }
 
     .contact p { margin: 0; }
-    .contact p + p { margin-top: var(--ds-spacing-3); }
 </style>

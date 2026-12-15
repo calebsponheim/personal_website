@@ -13,26 +13,28 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        const toggle = document.querySelector("[data-theme-toggle]");
-        if (!toggle) return;
+        const picker = document.querySelector("[data-theme-picker]");
+        if (!picker) return;
 
-        const isDark = () => root.dataset.theme
-            ? root.dataset.theme === "dark"
-            : systemTheme.matches;
-        const syncToggle = () => toggle.setAttribute("aria-checked", String(isDark()));
+        const choices = picker.querySelectorAll('input[name="site-theme"]');
+        const syncChoices = () => {
+            const theme = root.dataset.theme ?? (systemTheme.matches ? "dark" : "light");
+            choices.forEach(choice => { choice.checked = choice.value === theme; });
+        };
 
-        toggle.addEventListener("click", () => {
-            const theme = isDark() ? "light" : "dark";
+        picker.addEventListener("change", ({ target }) => {
+            if (!(target instanceof HTMLInputElement)) return;
+            const theme = target.value;
+            if (theme !== "light" && theme !== "dark") return;
             root.dataset.theme = theme;
             try {
                 localStorage.setItem(key, theme);
             } catch {
                 // Apply the choice for this page even without persistence.
             }
-            syncToggle();
         });
-        systemTheme.addEventListener("change", syncToggle);
-        syncToggle();
-        toggle.hidden = false;
+        systemTheme.addEventListener("change", syncChoices);
+        syncChoices();
+        picker.hidden = false;
     });
 })();

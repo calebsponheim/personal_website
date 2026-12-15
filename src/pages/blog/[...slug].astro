@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
+import { postDate, readingTime } from "../../utils/posts";
 import { tagSlug } from "../../utils/tags";
 
 // Pre-render one static page per blog post at build time. `[...slug]`
@@ -38,15 +39,7 @@ const { post, newer, older } = Astro.props;
 // use for a table of contents later.
 const { Content } = await render(post);
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-});
-
-// Reading time from raw markdown body. ~225 wpm is the convention.
-const words = (post.body ?? "").split(/\s+/).filter(Boolean).length;
-const readingMinutes = Math.max(1, Math.round(words / 225));
+const readingMinutes = readingTime(post.body);
 ---
 
 <Layout
@@ -66,7 +59,7 @@ const readingMinutes = Math.max(1, Math.round(words / 225));
             }
             <p class="post-meta ds-meta">
                 <time datetime={post.data.pubDate.toISOString()}>
-                    {dateFormatter.format(post.data.pubDate)}
+                    {postDate.format(post.data.pubDate)}
                 </time>
                 {
                     post.data.author && (
@@ -153,7 +146,7 @@ const readingMinutes = Math.max(1, Math.round(words / 225));
                 )
             }
             <p class="back-link">
-                <a href="/blog">← Back to all posts</a>
+                <a class="ds-action" href="/blog/">← Back to all posts</a>
             </p>
         </footer>
     </article>
