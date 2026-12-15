@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import ContentRow from "../components/ContentRow.astro";
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 
@@ -19,7 +19,7 @@ const ONGOING = 9999;
 
 const SORTS = [
     { value: "relevance", label: "Curated order" },
-    { value: "newest", label: "Date (newest first)" },
+    { value: "newest", label: "Recently active" },
     { value: "oldest", label: "Date (oldest first)" },
 ];
 ---
@@ -60,70 +60,20 @@ const SORTS = [
                 />
 
                 <ul class="ds-content-list" role="list" data-project-list>
-                    {projects.map((project) => {
-                        const isExternal = Boolean(project.data.externalUrl);
-                        const href = isExternal
-                            ? project.data.externalUrl
-                            : `/projects/${project.id}/`;
-                        const linkProps = isExternal
-                            ? {
-                                  target: "_blank",
-                                  rel: "noopener noreferrer",
-                              }
-                            : {};
-                        return (
-                            <li
-                                class="ds-content-row"
-                                data-order={project.data.order}
-                                data-start={
-                                    project.data.startYear ??
-                                    project.data.endYear ??
-                                    ONGOING
-                                }
-                                data-end={project.data.endYear ?? ONGOING}
-                            >
-                                <a
-                                    href={href}
-                                    class="ds-content-link"
-                                    {...linkProps}
-                                >
-                                    <div class="ds-content-copy">
-                                        <h2 class="project-title ds-content-title">
-                                            {project.data.title}
-                                            {isExternal && (
-                                                <>
-                                                    <span aria-hidden="true"> ↗</span>
-                                                    <span class="ds-sr-only">
-                                                        {" "}
-                                                        (opens in a new tab)
-                                                    </span>
-                                                </>
-                                            )}
-                                        </h2>
-                                        {project.data.dateLabel && (
-                                            <p class="ds-meta">
-                                                {project.data.dateLabel}
-                                            </p>
-                                        )}
-                                        {project.data.description && (
-                                            <p class="ds-content-summary">
-                                                {project.data.description}
-                                            </p>
-                                        )}
-                                    </div>
-                                    {project.data.heroImage && (
-                                        <Image
-                                            src={project.data.heroImage}
-                                            alt=""
-                                            widths={[256, 512]}
-                                            sizes="(min-width: 768px) 256px, 45vw"
-                                            class="ds-row-media"
-                                        />
-                                    )}
-                                </a>
-                            </li>
-                        );
-                    })}
+                    {projects.map(({ id, data }) => (
+                        <ContentRow
+                            href={data.externalUrl ?? `/projects/${id}/`}
+                            title={data.title}
+                            summary={data.description}
+                            image={data.heroImage}
+                            external={Boolean(data.externalUrl)}
+                            data-order={data.order}
+                            data-start={data.startYear ?? data.endYear ?? ONGOING}
+                            data-end={data.endYear ?? ONGOING}
+                        >
+                            {data.dateLabel && <span slot="meta">{data.dateLabel}</span>}
+                        </ContentRow>
+                    ))}
                 </ul>
             </>
         )
@@ -164,7 +114,7 @@ const SORTS = [
 
         const sortAnnouncements: Record<string, string> = {
             relevance: "Projects shown in curated order.",
-            newest: "Projects sorted by date, newest first.",
+            newest: "Projects sorted by recent activity.",
             oldest: "Projects sorted by date, oldest first.",
         };
 
@@ -189,7 +139,7 @@ const SORTS = [
         // the back button.
         const requested = new URLSearchParams(location.search).get("sort");
         const initial =
-            requested && requested in comparators ? requested : "relevance";
+            requested && Object.hasOwn(comparators, requested) ? requested : "relevance";
         control.value = initial;
         if (initial !== "relevance") apply(initial, false);
 
@@ -211,14 +161,6 @@ const SORTS = [
 </script>
 
 <style>
-    .ds-content-link { justify-content: space-between; }
-
-    /* Index thumbnails are decorative. Detail pages retain full image framing. */
-    .ds-row-media {
-        aspect-ratio: 16 / 10;
-        object-fit: cover;
-    }
-
     .sort-bar:not([hidden]) {
         display: flex;
         align-items: center;

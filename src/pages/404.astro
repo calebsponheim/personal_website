@@ -11,6 +11,7 @@ import Layout from "../layouts/Layout.astro";
         <p>Try one of these pages.</p>
         <ul>
             <li><a href="/">Home</a></li>
+            <li><a href="/projects">Browse projects</a></li>
             <li><a href="/blog">Blog</a></li>
             <li><a href="/about">About</a></li>
         </ul>
@@ -31,7 +32,5 @@ import Layout from "../layouts/Layout.astro";
         padding-left: 1.25rem;
     }
 
-    li {
-        margin-bottom: 0.25rem;
-    }
+    li a { display: inline-flex; align-items: center; min-block-size: var(--ds-size-control-touch); }
 </style>

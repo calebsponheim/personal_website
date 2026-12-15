@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ContentRow from "./ContentRow.astro";
+import { postDate, readingTime } from "../utils/posts";
+import { tagSlug } from "../utils/tags";
+
+interface Props {
+    post: CollectionEntry<"blog">;
+    showTags?: boolean;
+}
+
+const { post, showTags = false } = Astro.props;
+---
+
+<ContentRow href={`/blog/${post.id}/`} title={post.data.title} summary={post.data.description} image={post.data.heroImage}>
+    <Fragment slot="meta">
+        <time datetime={post.data.pubDate.toISOString()}>{postDate.format(post.data.pubDate)}</time>
+        <span aria-hidden="true"> · </span>
+        {readingTime(post.body)} min read
+    </Fragment>
+    {showTags && post.data.tags && post.data.tags.length > 0 && (
+        <ul class="ds-nav" role="list" aria-label="Post topics" slot="after">
+            {post.data.tags.map((tag) => <li><a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a></li>)}
+        </ul>
+    )}
+</ContentRow>
+
+<style>
+    ul { margin: 0; padding: 0; list-style: none; }
+    ul a { text-decoration: underline; }
+</style>

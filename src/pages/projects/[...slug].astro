@@ -20,7 +20,8 @@ export async function getStaticPaths() {
 type Props = { project: CollectionEntry<"projects"> };
 const { project } = Astro.props;
 
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
+const sections = headings.filter(({ depth }) => depth === 2);
 ---
 
 <Layout
@@ -30,6 +31,9 @@ const { Content } = await render(project);
     ogType="article"
 >
     <article class="reading-page">
+        <nav class="project-return" aria-label="Breadcrumb">
+            <a class="ds-action" href="/projects/">← All projects</a>
+        </nav>
         <header class="project-header">
             <h1 class="ds-title">{project.data.title}</h1>
             {
@@ -42,6 +46,13 @@ const { Content } = await render(project);
                     <p class="project-meta ds-meta">{project.data.dateLabel}</p>
                 )
             }
+            {sections.length >= 3 && (
+                <nav class="project-sections" aria-label="On this page">
+                    <ul class="ds-nav" role="list">
+                        {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+                    </ul>
+                </nav>
+            )}
             {
                 project.data.heroImage && (
                     <Image
@@ -60,24 +71,16 @@ const { Content } = await render(project);
         </div>
         <footer class="project-footer">
             <p class="back-link">
-                <a href="/projects">← Back to all projects</a>
+                <a class="ds-action" href="/projects/">← Back to all projects</a>
             </p>
         </footer>
     </article>
 </Layout>
 
 <style>
-    :global(.ds-prose .video-embed) {
-        margin-block: var(--ds-spacing-6);
-        aspect-ratio: 16 / 9;
-    }
-
-    :global(.ds-prose .video-embed iframe) {
-        width: 100%;
-        height: 100%;
-        border: 0;
-        display: block;
-    }
+    .project-return, .project-sections { margin-block-end: var(--ds-spacing-3); }
+    .project-sections ul { list-style: none; margin: 0; padding: 0; }
+    .project-sections a { text-decoration: underline; }
 
     .project-footer {
         margin-top: 4rem;

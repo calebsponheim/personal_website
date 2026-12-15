@@ -14,9 +14,7 @@ In Spring 2014, Ben Doehr and I built three immersive installations as a Mentore
 
 ## Light
 
-<div class="video-embed">
-    <iframe src="https://www.youtube-nocookie.com/embed/O3Kg0PjZuvU" title="Light — interactive light installation, Grinnell College, 2014" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-</div>
+[Watch Light on YouTube](https://www.youtube.com/watch?v=O3Kg0PjZuvU)
 
 ![A visitor stretches both arms toward glowing bulbs suspended in a dark theater](./interactive-art/light/light-01.jpg)
 
@@ -36,9 +34,7 @@ In Spring 2014, Ben Doehr and I built three immersive installations as a Mentore
 
 ## Dark
 
-<div class="video-embed">
-    <iframe src="https://www.youtube-nocookie.com/embed/CbgZfsLtJUQ?start=25" title="Dark — interactive light installation, Grinnell College, 2014" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-</div>
+[Watch Dark on YouTube](https://www.youtube.com/watch?v=CbgZfsLtJUQ&t=25s)
 
 ![A visitor’s silhouette against a fan of white light](./interactive-art/dark/dark-01.jpg)
 
@@ -54,15 +50,11 @@ In Spring 2014, Ben Doehr and I built three immersive installations as a Mentore
 
 ## Illuminate
 
-<div class="video-embed">
-    <iframe src="https://www.youtube-nocookie.com/embed/sAuNPiiprB0" title="Illuminate — interactive light installation, Grinnell College, 2014" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-</div>
-
-<div class="video-embed">
-    <iframe src="https://www.youtube-nocookie.com/embed/KRyF2-kgR8c" title="Illuminate (second view) — interactive light installation, Grinnell College, 2014" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-</div>
+[Watch Illuminate on YouTube](https://www.youtube.com/watch?v=sAuNPiiprB0)
 
 ![A silhouetted figure balances on one leg in front of blurry yellow and orange projections](./interactive-art/illuminate/illuminate-01.jpg)
+
+[Watch Illuminate from a second angle on YouTube](https://www.youtube.com/watch?v=KRyF2-kgR8c)
 
 ![Visitors raise their arms beside blocky green figures projected on a wall](./interactive-art/illuminate/illuminate-02.jpg)
 

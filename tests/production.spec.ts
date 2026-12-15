@@ -39,7 +39,7 @@ test('built project sorting works under the production security policy', async (
     await page.goto('/projects/');
     await expect(page.locator('script[type="module"]:not([src])')).toHaveCount(0);
     await page.getByLabel('Sort by').selectOption('oldest');
-    await expect(page.locator('[data-project-list] .project-title').first()).toHaveText(/Neuroscience Research/);
+    await expect(page.locator('[data-project-list] .ds-content-title').first()).toHaveText(/Neuroscience Research/);
     await expect(page).toHaveURL(/\?sort=oldest/);
     expect(errors).toEqual([]);
 });

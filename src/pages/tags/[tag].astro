@@ -1,5 +1,6 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
+import BlogRow from "../../components/BlogRow.astro";
 import Layout from "../../layouts/Layout.astro";
 import { tagSlug } from "../../utils/tags";
 
@@ -41,11 +42,6 @@ type Props = {
 };
 const { displayName, posts } = Astro.props;
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-});
 ---
 
 <Layout
@@ -60,75 +56,12 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         {posts.length} {posts.length === 1 ? "post" : "posts"}
     </p>
 
-    <ul class="post-list">
-        {
-            posts.map((post) => (
-                <li class="post-item">
-                    <a href={`/blog/${post.id}/`}>
-                        <h2>{post.data.title}</h2>
-                        <p class="post-meta">
-                            <time datetime={post.data.pubDate.toISOString()}>
-                                {dateFormatter.format(post.data.pubDate)}
-                            </time>
-                        </p>
-                        {post.data.description && (
-                            <p class="post-description">
-                                {post.data.description}
-                            </p>
-                        )}
-                    </a>
-                </li>
-            ))
-        }
+    <ul class="ds-content-list" role="list">
+        {posts.map((post) => <BlogRow post={post} />)}
     </ul>
 </Layout>
 
 <style>
-    .breadcrumbs {
-        margin: 0 0 1rem;
-        font-size: 0.9rem;
-    }
-
-    .post-count {
-        color: var(--color-text-muted);
-        margin: 0 0 2rem;
-    }
-
-    .post-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
-    }
-
-    .post-item a {
-        display: block;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .post-item h2 {
-        margin: 0 0 0.25rem;
-        font-size: 1.35rem;
-        line-height: 1.3;
-        color: var(--color-link);
-    }
-
-    .post-item a:hover h2 {
-        text-decoration: underline;
-        text-underline-offset: 4px;
-    }
-
-    .post-meta {
-        margin: 0 0 0.5rem;
-        color: var(--color-text-muted);
-        font-size: 0.9rem;
-    }
-
-    .post-description {
-        margin: 0;
-        max-width: var(--prose-width);
-    }
+    .breadcrumbs { margin: 0 0 var(--ds-spacing-3); }
+    .post-count { color: var(--color-text-muted); margin: 0 0 var(--ds-spacing-6); }
 </style>

@@ -11,18 +11,22 @@ import Logo from "./Logo.astro";
         </a>
         <div class="header-controls">
             <Navigation />
-            <button
-                class="theme-toggle"
-                type="button"
-                role="switch"
-                aria-label="Dark mode"
-                aria-checked="false"
-                data-theme-toggle
-                hidden
-            >
-                <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
-                <span>Dark</span>
-            </button>
+            <fieldset class="theme-picker" aria-label="Color theme" data-theme-picker hidden>
+                <label>
+                    <input class="ds-sr-only" name="site-theme" type="radio" value="light" />
+                    <svg aria-hidden="true" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                        <path fill="currentColor" d="M5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v2H1zM9 1h2v2H9zM1 9h2v2H1zM9 9h2v2H9zM4 3h4v1h1v4H8v1H4V8H3V4h1z" />
+                    </svg>
+                    Light
+                </label>
+                <label>
+                    <input class="ds-sr-only" name="site-theme" type="radio" value="dark" />
+                    <svg aria-hidden="true" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                        <path fill="currentColor" d="M5 1h2v1H6v2H5v3h1v2h2v1h3v1H8v1H5v-1H3v-1H2V8H1V5h1V3h1V2h2z" />
+                    </svg>
+                    Dark
+                </label>
+            </fieldset>
         </div>
     </div>
 </header>
@@ -44,49 +48,39 @@ import Logo from "./Logo.astro";
 
     .header-controls :global(.ds-nav) { column-gap: var(--ds-spacing-3); }
 
-    .theme-toggle:not([hidden]) {
+    .theme-picker {
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .theme-picker:not([hidden]) { display: inline-flex; flex-wrap: wrap; }
+
+    .theme-picker label {
         display: inline-flex;
         align-items: center;
-        gap: var(--ds-spacing-2);
+        gap: var(--ds-spacing-1);
         min-block-size: var(--ds-size-control-touch);
-        padding: 0;
-        font: inherit;
+        padding-inline: var(--ds-spacing-2);
         color: var(--ds-color-text-accent);
-        background: transparent;
-        border: 0;
+        border: 1px solid var(--ds-color-border-strong);
         cursor: pointer;
     }
 
-    .theme-track {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        place-items: center;
-        inline-size: var(--ds-spacing-10);
-        block-size: var(--ds-spacing-5);
-        border: 1px solid var(--ds-color-border-strong);
-        background: var(--ds-color-surface-default);
-    }
-
-    .theme-thumb {
-        grid-column: 1;
-        inline-size: var(--ds-spacing-3);
-        block-size: var(--ds-spacing-3);
-        border: 1px solid currentColor;
-    }
-
-    .theme-toggle:hover .theme-track { background: var(--ds-color-surface-hover); }
-
-    .theme-toggle[aria-checked="true"] .theme-track {
+    .theme-picker label + label { border-inline-start: 0; }
+    .theme-picker label:hover { background: var(--ds-color-surface-hover); }
+    .theme-picker label:has(:checked) {
         color: var(--ds-color-text-on-accent);
         background: var(--ds-color-accent-primary);
+        text-decoration: underline;
+        text-underline-offset: 0.19em;
     }
 
-    .theme-toggle[aria-checked="true"]:hover .theme-track {
-        background: var(--ds-color-accent-hover);
+    .theme-picker label:has(:focus-visible) {
+        outline: 2px solid var(--ds-color-focus-ring);
+        outline-offset: 2px;
     }
 
-    .theme-toggle[aria-checked="true"] .theme-thumb {
-        grid-column: 2;
-        background: currentColor;
-    }
+    .theme-picker svg { inline-size: 0.875rem; block-size: 0.875rem; }
 </style>
