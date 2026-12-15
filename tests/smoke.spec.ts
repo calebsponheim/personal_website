@@ -178,16 +178,19 @@ test.describe('without JavaScript', () => {
 test('dark mode follows the system until changed and persists across pages', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  const toggle = page.getByRole('button', { name: 'Dark mode' });
+  const toggle = page.getByRole('switch', { name: 'Dark mode' });
   const root = page.locator('html');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  const thumb = toggle.locator('.theme-thumb');
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await expect(root).toHaveCSS('color-scheme', 'light');
+  await expect(thumb).toHaveCSS('grid-column-start', '1');
 
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
   await expect(root).toHaveCSS('color-scheme', 'dark');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(thumb).toHaveCSS('grid-column-start', '2');
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await expect(root).toHaveAttribute('data-theme', 'light');
 
   await page.goto('/projects/');
@@ -195,5 +198,5 @@ test('dark mode follows the system until changed and persists across pages', asy
   await toggle.click();
   await page.reload();
   await expect(root).toHaveAttribute('data-theme', 'dark');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
 });

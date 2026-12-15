@@ -11,7 +11,18 @@ import Logo from "./Logo.astro";
         </a>
         <div class="header-controls">
             <Navigation />
-            <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle hidden>Dark</button>
+            <button
+                class="theme-toggle"
+                type="button"
+                role="switch"
+                aria-label="Dark mode"
+                aria-checked="false"
+                data-theme-toggle
+                hidden
+            >
+                <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
+                <span>Dark</span>
+            </button>
         </div>
     </div>
 </header>
@@ -33,22 +44,49 @@ import Logo from "./Logo.astro";
 
     .header-controls :global(.ds-nav) { column-gap: var(--ds-spacing-3); }
 
-    .theme-toggle {
+    .theme-toggle:not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ds-spacing-2);
         min-block-size: var(--ds-size-control-touch);
-        padding-inline: var(--ds-spacing-2);
+        padding: 0;
         font: inherit;
         color: var(--ds-color-text-accent);
-        background: var(--ds-color-surface-default);
-        border: 1px solid var(--ds-color-border-strong);
+        background: transparent;
+        border: 0;
         cursor: pointer;
     }
 
-    .theme-toggle:hover { background: var(--ds-color-surface-hover); }
+    .theme-track {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        place-items: center;
+        inline-size: var(--ds-spacing-10);
+        block-size: var(--ds-spacing-5);
+        border: 1px solid var(--ds-color-border-strong);
+        background: var(--ds-color-surface-default);
+    }
 
-    .theme-toggle[aria-pressed="true"] {
+    .theme-thumb {
+        grid-column: 1;
+        inline-size: var(--ds-spacing-3);
+        block-size: var(--ds-spacing-3);
+        border: 1px solid currentColor;
+    }
+
+    .theme-toggle:hover .theme-track { background: var(--ds-color-surface-hover); }
+
+    .theme-toggle[aria-checked="true"] .theme-track {
         color: var(--ds-color-text-on-accent);
         background: var(--ds-color-accent-primary);
     }
 
-    .theme-toggle[aria-pressed="true"]:hover { background: var(--ds-color-accent-hover); }
+    .theme-toggle[aria-checked="true"]:hover .theme-track {
+        background: var(--ds-color-accent-hover);
+    }
+
+    .theme-toggle[aria-checked="true"] .theme-thumb {
+        grid-column: 2;
+        background: currentColor;
+    }
 </style>
