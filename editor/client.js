@@ -36,7 +36,8 @@ function pageFields(item) {
         for (const [key, label] of Object.entries(page?.[section] ?? {})) {
             const control = document.createElement("textarea");
             control.rows = ["description", "availability"].includes(key) ? 3 : 1;
-            control.value = item.meta[key];
+            // A field missing from the frontmatter starts empty, not "undefined".
+            control.value = item.meta[key] ?? "";
             control.oninput = () => update();
             const wrapper = document.createElement("label");
             wrapper.append(label, control);
@@ -78,7 +79,7 @@ function preview(follow = false) {
 
 function update(follow = false) {
     dirty = !current.revision || source.value !== current.body || title.value !== (current.meta.title ?? "Home");
-    dirty ||= [...fields].some(([key, control]) => control.value !== current.meta[key]);
+    dirty ||= [...fields].some(([key, control]) => control.value !== (current.meta[key] ?? ""));
     save.disabled = !dirty || saving;
     status.textContent = saving ? "Saving…" : dirty ? "Unsaved edits" : current.meta.draft ? "Draft on disk" : "On disk";
     preview(follow);

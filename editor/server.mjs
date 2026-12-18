@@ -41,8 +41,20 @@ function read(file) {
     const yaml = parseDocument(match[1]);
     if (yaml.errors.length) throw Error("Invalid YAML frontmatter.");
     const meta = yaml.toJS();
+    const text = match[1];
+    // Each range is [start, end, lead]: save() replaces text[start..end] with
+    // lead + the new JSON value. A bare `key:` parses to an empty value placed
+    // at the start of the next line, so its range instead covers the rest of
+    // the key's line and the replacement restores the colon.
+    const ranges = Object.fromEntries(yaml.contents.items.map(({ key, value }) => {
+        if (value?.range && value.range[1] > value.range[0]) return [key.value, [value.range[0], value.range[1], ""]];
+        let end = text.indexOf("\n", key.range[1]);
+        if (end < 0) end = text.length;
+        if (text[end - 1] === "\r") end--;
+        return [key.value, [key.range[1], end, ": "]];
+    }));
     return {
-        file, meta, prefix: match[0], ranges: Object.fromEntries(yaml.contents.items.map(({ key, value }) => [key.value, value?.range])),
+        file, meta, prefix: match[0], ranges,
         body: raw.slice(match[0].length).trimEnd(),
         revision: createHash("sha256").update(raw).digest("hex"),
     };
@@ -74,11 +86,23 @@ function save({ file, revision, title, body, fields = {} }) {
             edits[key] = value;
         }
         const offset = prefix.indexOf("\n") + 1;
-        const changes = Object.entries(edits).filter(([key, value]) => value !== current.meta[key]);
-        changes.sort(([a], [b]) => current.ranges[b][0] - current.ranges[a][0]);
-        for (const [key, value] of changes) {
-            const [start, end] = current.ranges[key];
-            prefix = prefix.slice(0, offset + start) + JSON.stringify(value) + prefix.slice(offset + end);
+        // An empty field that is also absent (or blank) on disk is unchanged.
+        const changes = Object.entries(edits).filter(([key, value]) => value !== (current.meta[key] ?? ""));
+        // Fields missing from the frontmatter are appended after its last line.
+        // That position follows every existing range, so do it first.
+        const added = changes.filter(([key]) => !current.ranges[key]);
+        if (added.length) {
+            let end = prefix.lastIndexOf("\n---");
+            if (prefix[end - 1] === "\r") end--;
+            const eol = prefix[end] === "\r" ? "\r\n" : "\n";
+            const lines = added.map(([key, value]) => eol + key + ": " + JSON.stringify(value)).join("");
+            prefix = prefix.slice(0, end) + lines + prefix.slice(end);
+        }
+        const replaced = changes.filter(([key]) => current.ranges[key]);
+        replaced.sort(([a], [b]) => current.ranges[b][0] - current.ranges[a][0]);
+        for (const [key, value] of replaced) {
+            const [start, end, lead] = current.ranges[key];
+            prefix = prefix.slice(0, offset + start) + lead + JSON.stringify(value) + prefix.slice(offset + end);
         }
         const temp = file + "." + randomUUID();
         writeFileSync(temp, prefix + body + "\n", { flag: "wx" });

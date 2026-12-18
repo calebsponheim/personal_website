@@ -3,17 +3,20 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const readingSection = currentPath === "/tags" || currentPath.startsWith("/tags/");
 
 function currentFor(href: string) {
-    if (currentPath === href) return "page";
-    if (href === "/blog" && readingSection) return "location";
-    if (href !== "/" && currentPath.startsWith(`${href}/`)) return "location";
+    const path = href.replace(/\/$/, "") || "/";
+    if (currentPath === path) return "page";
+    if (path === "/blog" && readingSection) return "location";
+    if (path !== "/" && currentPath.startsWith(`${path}/`)) return "location";
     return undefined;
 }
 
+// Trailing slashes match the built directory URLs. Without them Cloudflare
+// answers every nav click with a redirect before serving the page.
 const links = [
     { href: "/", label: "Home" },
-    { href: "/about", label: "About" },
-    { href: "/projects", label: "Projects" },
-    { href: "/blog", label: "Blog" },
+    { href: "/about/", label: "About" },
+    { href: "/projects/", label: "Projects" },
+    { href: "/blog/", label: "Blog" },
 ];
 ---
 

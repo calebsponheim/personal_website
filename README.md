@@ -14,6 +14,7 @@ npm run check        # type-check Astro and TypeScript
 npm run build        # production output in dist/
 npm run test:e2e     # built site in Cloudflare's local runtime, all three browsers
 npm run test:e2e:dev # optional development-server tests
+npm run test:editor  # local writing editor tests
 ```
 
 Build before running the production tests. Playwright starts and stops `wrangler dev --local` itself; no Cloudflare login is required. `npm run preview:worker` serves the built site manually with redirects and security headers. `npm run preview` is an Astro-only preview.

@@ -14,6 +14,12 @@ test("local editor previews and saves to a disposable copy", { timeout: 30000 },
         cpSync(path, resolve(cwd, path), { recursive: true });
     }
     symlinkSync(resolve("node_modules"), resolve(cwd, "node_modules"));
+    // Start with one page field absent and one blank, so saving has to add
+    // the first and fill in the second rather than replace existing values.
+    const homePath = resolve(cwd, "src/copy/home.md");
+    writeFileSync(homePath, readFileSync(homePath, "utf8")
+        .replace(/^availability:.*\n/m, "")
+        .replace(/^replayLabel:.*$/m, "replayLabel:"));
     const child = spawn(process.execPath, ["editor/server.mjs"], {
         cwd, env: { ...process.env, EDITOR_PORT: "14322" }, stdio: ["ignore", "pipe", "inherit"],
     });
@@ -34,6 +40,9 @@ test("local editor previews and saves to a disposable copy", { timeout: 30000 },
     await expect(page.locator("#tools")).toBeHidden();
     await page.locator("#toggle").click();
     await expect(page.locator("#tools")).toBeVisible();
+    await expect(page.getByLabel("Availability")).toHaveValue("");
+    await page.locator("summary").click();
+    await page.getByLabel("Replay tooltip").fill("Replay");
     await page.getByLabel("Availability").fill("Open to new work.");
     await page.getByLabel("Contact heading").fill("Say hello");
     await expect(page.locator("#contact")).toContainText("Say hello");
@@ -42,6 +51,8 @@ test("local editor previews and saves to a disposable copy", { timeout: 30000 },
     const home = readFileSync(resolve(cwd, "src/copy/home.md"), "utf8");
     assert.match(home, /availability: "Open to new work."/);
     assert.match(home, /contact: "Say hello"/);
+    assert.match(home, /^replayLabel: "Replay"$/m);
+    assert.equal(home.match(/^availability:/gm).length, 1);
     await picker.selectOption("src/pages/about.md");
     await expect(page.locator("#title")).toBeHidden();
     const heading = await body.locator("h1").innerText();

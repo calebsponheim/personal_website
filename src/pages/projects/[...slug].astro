@@ -27,7 +27,7 @@ const { Content, headings } = await render(project);
 <Layout
     title={`${project.data.title} · Caleb Sponheim`}
     description={project.data.description}
-    image={project.data.heroImage?.src}
+    image={`/og/projects/${project.id}.png`}
     ogType="article"
 >
     <article class="reading-page">
