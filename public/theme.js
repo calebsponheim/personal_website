@@ -1,6 +1,4 @@
-// Mirrors the design system's `src/lib/theme.ts`: "system" follows the device,
-// "light" and "dark" are saved per site under the same key and applied as
-// `data-theme` on <html> before the first paint.
+// Apply a saved override before paint. Without one, CSS follows the device.
 (() => {
     const root = document.documentElement;
     const key = "ds-theme";
@@ -19,17 +17,27 @@
         if (!picker) return;
 
         const choices = picker.querySelectorAll('input[name="site-theme"]');
-        const current = root.dataset.theme ?? "system";
-        choices.forEach(choice => { choice.checked = choice.value === current; });
+        const system = window.matchMedia("(prefers-color-scheme: dark)");
+        const systemTheme = () => system.matches ? "dark" : "light";
+
+        function syncChoices() {
+            const current = root.dataset.theme ?? systemTheme();
+            choices.forEach(choice => { choice.checked = choice.value === current; });
+        }
+
+        syncChoices();
+        system.addEventListener("change", syncChoices);
 
         picker.addEventListener("change", ({ target }) => {
             if (!(target instanceof HTMLInputElement)) return;
             const theme = target.value;
-            if (theme !== "system" && theme !== "light" && theme !== "dark") return;
-            if (theme === "system") delete root.dataset.theme;
+            if (theme !== "light" && theme !== "dark") return;
+            // Switching back to the device color restores automatic changes.
+            const followSystem = theme === systemTheme();
+            if (followSystem) delete root.dataset.theme;
             else root.dataset.theme = theme;
             try {
-                if (theme === "system") localStorage.removeItem(key);
+                if (followSystem) localStorage.removeItem(key);
                 else localStorage.setItem(key, theme);
             } catch {
                 // Apply the choice for this page even without persistence.

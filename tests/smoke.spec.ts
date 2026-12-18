@@ -146,16 +146,24 @@ test('editorial pages reflow at 320px in both system themes', async ({ page }) =
     await page.emulateMedia({ colorScheme });
     for (const route of [
       '/',
+      '/about/',
+      '/blog/',
+      '/tags/',
+      '/tags/ai/',
       '/projects/',
       '/projects/interactive-art/',
       '/blog/lemon-lessons-pt-2-why-we-didnt-just-download-an-agent/',
     ]) {
       await page.goto(route);
       await expect(page.locator('main h1')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
       const dimensions = await page.evaluate(() => ({
         content: document.documentElement.scrollWidth,
         viewport: document.documentElement.clientWidth,
+        headerRows: new Set(Array.from(document.querySelectorAll('.ds-header nav a, .theme-picker label'),
+          element => element.getBoundingClientRect().top)).size,
       }));
+      expect(dimensions.headerRows, route).toBe(1);
       expect(dimensions.content, route).toBeLessThanOrEqual(dimensions.viewport);
       await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);
     }
@@ -175,38 +183,72 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('theme choices start on System, persist a choice, and can return to System', async ({ page }) => {
+test('two theme choices follow the device until overridden and can resume following it', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  const system = page.getByRole('radio', { name: 'System' });
+  await expect(page.getByRole('radio')).toHaveCount(2);
   const light = page.getByRole('radio', { name: 'Light' });
   const dark = page.getByRole('radio', { name: 'Dark' });
   const root = page.locator('html');
 
   // System follows the device until the reader picks a theme.
-  await expect(system).toBeChecked();
+  await expect(light).toBeChecked();
   await expect(root).not.toHaveAttribute('data-theme', /.+/);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(root).toHaveCSS('color-scheme', 'dark');
 
-  await system.focus();
-  await system.press('ArrowRight');
+  await expect(dark).toBeChecked();
+  await dark.focus();
+  await dark.press('ArrowLeft');
   await expect(light).toBeChecked();
   await expect(root).toHaveAttribute('data-theme', 'light');
   await expect(root).toHaveCSS('color-scheme', 'light');
 
   await page.goto('/projects/');
   await expect(light).toBeChecked();
+  await page.reload();
+  await expect(light).toBeChecked();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+
+  // Choosing the device color clears the override across visits.
   await dark.locator('..').click();
   await page.reload();
   await expect(dark).toBeChecked();
-  await expect(root).toHaveAttribute('data-theme', 'dark');
-
-  // Choosing System again forgets the saved theme.
-  await system.locator('..').click();
-  await page.reload();
-  await expect(system).toBeChecked();
   await expect(root).not.toHaveAttribute('data-theme', /.+/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(light).toBeChecked();
+  await expect(root).toHaveCSS('color-scheme', 'light');
+});
+
+test('headings use Instrument Serif while navigation and body copy stay in Departure Mono', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('main h1')).toHaveCSS('font-family', /Instrument Serif/);
+    await expect(page.locator('.contact h2')).toHaveCSS('font-family', /Instrument Serif/);
+    await expect(page.locator('.intro .ds-lede')).toHaveCSS('font-family', /Departure Mono/);
+    await expect(page.locator('header nav')).toHaveCSS('font-family', /Departure Mono/);
+    await page.goto('/blog/');
+    await expect(page.locator('.ds-content-title').first()).toHaveCSS('font-family', /Instrument Serif/);
+    expect(await page.evaluate(async () => {
+        const faces = await document.fonts.load('400 32px "Instrument Serif"');
+        return faces.length;
+    })).toBeGreaterThan(0);
+});
+
+test('desktop stars can pause and respect reduced motion and mobile layouts', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const stars = page.locator('.stars');
+    const layer = stars.locator('path').first();
+    await expect(stars).toBeEnabled();
+    await expect(layer).not.toHaveCSS('animation-name', 'none');
+    await stars.click();
+    await expect(layer).toHaveCSS('animation-play-state', 'paused');
+    await stars.press('Enter');
+    await expect(layer).toHaveCSS('animation-play-state', 'running');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(layer).toHaveCSS('animation-name', 'none');
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(stars).toBeHidden();
 });
 
 test('bitmap type never gets faux bold or italic', async ({ page }) => {

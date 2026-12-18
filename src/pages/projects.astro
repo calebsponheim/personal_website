@@ -28,8 +28,21 @@ const SORTS = [
     title="Projects · Caleb Sponheim"
     description="Projects by Caleb Sponheim, including an internal AI agent, courses for UX practitioners, neuroscience research, and light installations."
 >
-    <h1 class="ds-title">Projects</h1>
-
+    <div class="index-head">
+        <h1 class="ds-title">Projects</h1>
+        {/* Hidden until the script runs — a sort control that can't
+            sort is worse than no control at all. */}
+        <div class="sort-bar" data-sort-bar hidden>
+            <label for="project-sort">Sort by</label>
+            <div class="sort-control">
+                <select id="project-sort" data-sort-control>
+                    {SORTS.map((sort) => (
+                        <option value={sort.value}>{sort.label}</option>
+                    ))}
+                </select>
+            </div>
+        </div>
+    </div>
     <p class="ds-lede">
         Selected work in AI, teaching, neuroscience, and interactive art. <a
             href="/resume/caleb-sponheim-resume.pdf">View résumé</a
@@ -41,17 +54,6 @@ const SORTS = [
             <p>Projects coming soon.</p>
         ) : (
             <>
-                {/* Hidden until the script runs — a sort control that can't
-                    sort is worse than no control at all. */}
-                <div class="sort-bar" data-sort-bar hidden>
-                    <label for="project-sort">Sort by</label>
-                    <select id="project-sort" data-sort-control>
-                        {SORTS.map((sort) => (
-                            <option value={sort.value}>{sort.label}</option>
-                        ))}
-                    </select>
-                </div>
-
                 <p
                     class="ds-sr-only"
                     role="status"
@@ -166,12 +168,35 @@ const SORTS = [
         align-items: center;
         flex-wrap: wrap;
         gap: var(--ds-spacing-3);
-        margin-bottom: var(--ds-spacing-4);
+    }
+
+    /* Leave room for the longest option when the grid first splits. */
+    @media (48rem <= width < 52rem) {
+        .index-head .sort-bar { padding-inline: var(--ds-spacing-2); }
+    }
+
+    .sort-control {
+        position: relative;
+        max-width: 100%;
+    }
+
+    .sort-control::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: var(--ds-spacing-3);
+        top: 50%;
+        width: var(--ds-spacing-2);
+        height: var(--ds-spacing-2);
+        border-right: 1px solid currentColor;
+        border-bottom: 1px solid currentColor;
+        transform: translateY(-75%) rotate(45deg);
+        pointer-events: none;
     }
 
     .sort-bar select {
+        appearance: none;
         min-height: var(--ds-size-control-touch);
-        padding-inline: var(--ds-spacing-3);
+        padding-inline: var(--ds-spacing-3) var(--ds-spacing-9);
         max-width: 100%;
         font: inherit;
         color: var(--ds-color-text-primary);

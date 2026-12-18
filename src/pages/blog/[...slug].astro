@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import ReadingBody from "../../components/ReadingBody.astro";
 import Layout from "../../layouts/Layout.astro";
 import { postDate, readingTime } from "../../utils/posts";
 import { tagSlug } from "../../utils/tags";
@@ -34,10 +35,7 @@ type Props = {
 };
 const { post, newer, older } = Astro.props;
 
-// `render()` returns a `<Content />` component that emits the parsed
-// Markdown body, plus useful metadata (headings list, etc.) we could
-// use for a table of contents later.
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const readingMinutes = readingTime(post.body);
 ---
@@ -51,43 +49,45 @@ const readingMinutes = readingTime(post.body);
 >
     <article class="reading-page">
         <header class="post-header">
-            <h1 class="ds-title">{post.data.title}</h1>
-            {
-                post.data.description && (
-                    <p class="ds-lede">{post.data.description}</p>
-                )
-            }
-            <p class="post-meta ds-meta">
-                <time datetime={post.data.pubDate.toISOString()}>
-                    {postDate.format(post.data.pubDate)}
-                </time>
+            <div class="reading-intro">
+                <h1 class="ds-title">{post.data.title}</h1>
                 {
-                    post.data.author && (
-                        <>
-                            <span class="dot" aria-hidden="true">
-                                ·
-                            </span>
-                            <span>by {post.data.author}</span>
-                        </>
+                    post.data.description && (
+                        <p class="ds-lede">{post.data.description}</p>
                     )
                 }
-                <span class="dot" aria-hidden="true">·</span>
-                <span>{readingMinutes} min read</span>
-            </p>
-            {
-                post.data.canonicalUrl && (
-                    <p class="canonical-note">
-                        Originally published at{" "}
-                        <a
-                            href={post.data.canonicalUrl}
-                            rel="canonical noopener"
-                        >
-                            {new URL(post.data.canonicalUrl).hostname}
-                        </a>
-                        .
-                    </p>
-                )
-            }
+                <p class="post-meta ds-meta">
+                    <time datetime={post.data.pubDate.toISOString()}>
+                        {postDate.format(post.data.pubDate)}
+                    </time>
+                    {
+                        post.data.author && (
+                            <>
+                                <span class="dot" aria-hidden="true">
+                                    ·
+                                </span>
+                                <span>by {post.data.author}</span>
+                            </>
+                        )
+                    }
+                    <span class="dot" aria-hidden="true">·</span>
+                    <span>{readingMinutes} min read</span>
+                </p>
+                {
+                    post.data.canonicalUrl && (
+                        <p class="canonical-note">
+                            Originally published at{" "}
+                            <a
+                                href={post.data.canonicalUrl}
+                                rel="canonical noopener"
+                            >
+                                {new URL(post.data.canonicalUrl).hostname}
+                            </a>
+                            .
+                        </p>
+                    )
+                }
+            </div>
             {
                 post.data.heroImage && (
                     <Image
@@ -101,9 +101,9 @@ const readingMinutes = readingTime(post.body);
                 )
             }
         </header>
-        <div class="ds-prose">
+        <ReadingBody headings={headings}>
             <Content />
-        </div>
+        </ReadingBody>
         <footer class="page-end">
             {
                 post.data.tags && post.data.tags.length > 0 && (
@@ -162,13 +162,13 @@ const readingMinutes = readingTime(post.body);
 
     /* Same topic list as the blog index rows: underlined, so they read as
        links without being boxed. */
-    .post-tags { margin: 0 0 var(--ds-spacing-6); padding: 0; list-style: none; }
+    .post-tags { margin: 0; padding: var(--ds-spacing-2) var(--inset); list-style: none; }
     .post-tags a { text-decoration: underline; }
 
     /* Neighbouring posts are a short content index: the label is metadata,
        the title is the row's one link. Metadata comes first here because
        "Older" or "Newer" is what tells the two rows apart. */
-    .post-nav { margin-block-end: var(--ds-spacing-6); }
+
     .post-nav .ds-meta { margin: 0 0 var(--ds-spacing-1); }
 
     .back-link { margin: 0; }
