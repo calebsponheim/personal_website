@@ -72,6 +72,7 @@ const absoluteImage = Astro.site
         <meta name="viewport" content="width=device-width" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <script is:inline src="/theme.js"></script>
+        {Astro.url.pathname === "/" && <script is:inline src="/intro.js"></script>}
         <meta name="generator" content={Astro.generator} />
 
         <!-- Primary SEO -->

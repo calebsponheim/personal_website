@@ -1,7 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
-import Stars from "../components/Stars.astro";
+import { bayer } from "../lib/pixel-visuals";
+import PixelVisual from "../components/PixelVisual.astro";
 import portrait from "../assets/portrait-square.jpg";
 // Home page prose lives in Markdown rather than in this component so the copy
 // can be edited (or edited through a Git-based CMS) without touching JSX.
@@ -26,18 +27,32 @@ const { availability } = homepageCopy.frontmatter;
         </div>
 
         <div class="actions">
-            <Stars />
+            <button class="flow" type="button" aria-label="Flow field" disabled>
+                <PixelVisual kind="flow" />
+            </button>
             <a href={RESUME_URL}>View résumé (PDF)</a>
             <a href={`mailto:${EMAIL}`}>Email Caleb</a>
         </div>
 
         <div class="portrait">
-            <Image
-                src={portrait}
-                alt="Portrait of Caleb Sponheim"
-                widths={[320, 480, 800]}
-                sizes="(min-width: 72rem) 404px, 35vw"
-            />
+            <div class="portrait-render">
+                <Image
+                    src={portrait}
+                    loading="lazy"
+                    alt="Portrait of Caleb Sponheim"
+                    widths={[320, 480, 800]}
+                    sizes="(min-width: 72rem) 404px, 35vw"
+                />
+                <svg class="dither" aria-hidden="true" shape-rendering="crispEdges">
+                    <pattern id="threshold" width="8" height="8" patternUnits="userSpaceOnUse">
+                        {bayer.map((step, i) => (
+                            <rect x={i % 4 * 2} y={Math.floor(i / 4) * 2} width="2" height="2"
+                                fill={`hsl(0 0% ${(step + 0.5) * 100 / 16}%)`} />
+                        ))}
+                    </pattern>
+                    <rect width="100%" height="100%" fill="url(#threshold)" />
+                </svg>
+            </div>
         </div>
 
         <section class="contact" aria-labelledby="get-in-touch">
@@ -60,7 +75,7 @@ const { availability } = homepageCopy.frontmatter;
     }
 
     .intro, .actions a, .contact { border-top: var(--rule); }
-    .portrait { display: none; }
+    .portrait, .flow, .dither { display: none; }
 
     .actions {
         display: grid;
@@ -107,12 +122,22 @@ const { availability } = homepageCopy.frontmatter;
         }
         .contact { grid-area: contact; }
 
+        .flow {
+            position: relative;
+            display: block;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            outline-offset: -4px;
+        }
+        .flow:enabled { cursor: pointer; }
+
         .portrait {
             display: block;
             grid-area: portrait;
             position: relative;
         }
-        .portrait img {
+        .portrait-render, .portrait img {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -120,5 +145,91 @@ const { availability } = homepageCopy.frontmatter;
             object-fit: cover;
             object-position: center top;
         }
+    }
+</style>
+
+<style is:global>
+    @media (prefers-reduced-motion: no-preference) {
+        html[data-intro="pending"] .ds-site { opacity: 0; }
+        html[data-intro="playing"] .ds-site { position: relative; }
+        .intro-lines {
+            position: absolute;
+            inset: -1px;
+            background: var(--ds-color-surface-default);
+            pointer-events: none;
+            z-index: 1;
+            animation: reveal-grid 1ms 320ms forwards;
+        }
+        ::highlight(untyped) { color: transparent; }
+        html[data-intro="playing"] :is(.home a, .ds-footer a) {
+            animation: underline 1ms 1000ms backwards;
+        }
+        html[data-intro="playing"] .ds-footer svg {
+            animation: switch-on 1ms 1000ms backwards;
+        }
+        .intro-lines div {
+            position: absolute;
+            background: var(--ds-color-border-default);
+            transform-origin: top left;
+            animation: trace linear forwards;
+        }
+        html[data-intro="playing"] .home h1 {
+            animation: blink-title 48ms 530ms steps(1);
+        }
+        html[data-intro="playing"] .portrait .dither {
+            display: block;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            /* Threshold the photo and Bayer pattern together, like an e-ink refresh. */
+            animation: paper-grain 610ms 1000ms step-end both;
+        }
+        /* Keep the grid rule outside the filtered image and its palette layers. */
+        html[data-intro="playing"] .portrait { isolation: isolate; }
+        html[data-intro="playing"] .portrait::before,
+        html[data-intro="playing"] .portrait::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            animation: palette 610ms 1000ms step-end both;
+        }
+        html[data-intro="playing"] .portrait::before {
+            z-index: 1;
+            background: light-dark(var(--ds-color-surface-default), var(--ds-color-accent-primary));
+            mix-blend-mode: multiply;
+        }
+        html[data-intro="playing"] .portrait::after {
+            z-index: 2;
+            background: light-dark(var(--ds-color-accent-primary), var(--ds-color-surface-default));
+            mix-blend-mode: lighten;
+        }
+        html[data-intro="playing"] .portrait-render {
+            animation: refresh-photo 610ms 1000ms step-end both;
+        }
+    }
+
+    @keyframes underline { from { text-decoration-color: transparent; } }
+    @keyframes switch-on { from { opacity: 0; } }
+    @keyframes trace { to { transform: none; } }
+    @keyframes reveal-grid { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes blink-title { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes palette {
+        0%, 100% { opacity: 0; }
+        1% { opacity: 1; }
+    }
+    @keyframes paper-grain {
+        0% { opacity: 0.42; }
+        68% { opacity: 0.22; }
+        100% { opacity: 0; }
+    }
+    @keyframes refresh-photo {
+        0% { opacity: 0; }
+        1% { opacity: 1; filter: grayscale(1) brightness(0.91) contrast(18) invert(1); }
+        27% { filter: grayscale(1) brightness(0.91) contrast(18); }
+        68% { filter: grayscale(1) contrast(1.35); }
+        100% { filter: none; }
     }
 </style>
