@@ -48,12 +48,12 @@ const { displayName, posts } = Astro.props;
     title={`#${displayName} · Caleb Sponheim`}
     description={`Posts tagged ${displayName}.`}
 >
-    <p class="breadcrumbs">
-        <a href="/tags">← All tags</a>
-    </p>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a class="ds-action" href="/tags/">← All tags</a>
+    </nav>
     <h1 class="ds-title">#{displayName}</h1>
-    <p class="post-count">
-        {posts.length} {posts.length === 1 ? "post" : "posts"}
+    <p class="post-count ds-meta">
+        {`${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
     </p>
 
     <ul class="ds-content-list" role="list">
@@ -63,5 +63,5 @@ const { displayName, posts } = Astro.props;
 
 <style>
     .breadcrumbs { margin: 0 0 var(--ds-spacing-3); }
-    .post-count { color: var(--color-text-muted); margin: 0 0 var(--ds-spacing-6); }
+    .post-count { margin: 0 0 var(--ds-spacing-6); }
 </style>

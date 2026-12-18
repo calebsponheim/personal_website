@@ -1,7 +1,9 @@
+// Mirrors the design system's `src/lib/theme.ts`: "system" follows the device,
+// "light" and "dark" are saved per site under the same key and applied as
+// `data-theme` on <html> before the first paint.
 (() => {
     const root = document.documentElement;
     const key = "ds-theme";
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
     try {
         const savedTheme = localStorage.getItem(key);
@@ -17,24 +19,22 @@
         if (!picker) return;
 
         const choices = picker.querySelectorAll('input[name="site-theme"]');
-        const syncChoices = () => {
-            const theme = root.dataset.theme ?? (systemTheme.matches ? "dark" : "light");
-            choices.forEach(choice => { choice.checked = choice.value === theme; });
-        };
+        const current = root.dataset.theme ?? "system";
+        choices.forEach(choice => { choice.checked = choice.value === current; });
 
         picker.addEventListener("change", ({ target }) => {
             if (!(target instanceof HTMLInputElement)) return;
             const theme = target.value;
-            if (theme !== "light" && theme !== "dark") return;
-            root.dataset.theme = theme;
+            if (theme !== "system" && theme !== "light" && theme !== "dark") return;
+            if (theme === "system") delete root.dataset.theme;
+            else root.dataset.theme = theme;
             try {
-                localStorage.setItem(key, theme);
+                if (theme === "system") localStorage.removeItem(key);
+                else localStorage.setItem(key, theme);
             } catch {
                 // Apply the choice for this page even without persistence.
             }
         });
-        systemTheme.addEventListener("change", syncChoices);
-        syncChoices();
         picker.hidden = false;
     });
 })();

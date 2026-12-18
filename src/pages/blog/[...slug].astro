@@ -104,10 +104,10 @@ const readingMinutes = readingTime(post.body);
         <div class="ds-prose">
             <Content />
         </div>
-        <footer class="post-footer">
+        <footer class="page-end">
             {
                 post.data.tags && post.data.tags.length > 0 && (
-                    <ul class="post-tags">
+                    <ul class="post-tags ds-nav" role="list" aria-label="Post topics">
                         {post.data.tags.map((tag) => (
                             <li>
                                 <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>
@@ -119,29 +119,28 @@ const readingMinutes = readingTime(post.body);
             {
                 (older || newer) && (
                     <nav class="post-nav" aria-label="More posts">
-                        {older && (
-                            <a class="post-nav-link" href={`/blog/${older.id}/`}>
-                                <span class="post-nav-label">
-                                    <span aria-hidden="true">←</span> Older post
-                                </span>
-                                <span class="post-nav-title">
-                                    {older.data.title}
-                                </span>
-                            </a>
-                        )}
-                        {newer && (
-                            <a
-                                class="post-nav-link is-newer"
-                                href={`/blog/${newer.id}/`}
-                            >
-                                <span class="post-nav-label">
-                                    Newer post <span aria-hidden="true">→</span>
-                                </span>
-                                <span class="post-nav-title">
-                                    {newer.data.title}
-                                </span>
-                            </a>
-                        )}
+                        <ul class="ds-content-list" role="list">
+                            {older && (
+                                <li class="ds-content-row">
+                                    <a class="ds-content-link" href={`/blog/${older.id}/`}>
+                                        <div class="ds-content-copy">
+                                            <p class="ds-meta"><span aria-hidden="true">←</span> Older post</p>
+                                            <p class="ds-content-title">{older.data.title}</p>
+                                        </div>
+                                    </a>
+                                </li>
+                            )}
+                            {newer && (
+                                <li class="ds-content-row">
+                                    <a class="ds-content-link" href={`/blog/${newer.id}/`}>
+                                        <div class="ds-content-copy">
+                                            <p class="ds-meta">Newer post <span aria-hidden="true">→</span></p>
+                                            <p class="ds-content-title">{newer.data.title}</p>
+                                        </div>
+                                    </a>
+                                </li>
+                            )}
+                        </ul>
                     </nav>
                 )
             }
@@ -159,93 +158,18 @@ const readingMinutes = readingTime(post.body);
         gap: var(--ds-spacing-2);
     }
 
-    .canonical-note { color: var(--color-text-muted); }
+    .canonical-note { color: var(--ds-color-text-muted); }
 
-    .post-footer {
-        margin-top: 4rem;
-        padding-top: 1.5rem;
-        border-top: 1px solid var(--color-border);
-    }
+    /* Same topic list as the blog index rows: underlined, so they read as
+       links without being boxed. */
+    .post-tags { margin: 0 0 var(--ds-spacing-6); padding: 0; list-style: none; }
+    .post-tags a { text-decoration: underline; }
 
-    .post-tags {
-        list-style: none;
-        padding: 0;
-        margin: 0 0 1.5rem;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
+    /* Neighbouring posts are a short content index: the label is metadata,
+       the title is the row's one link. Metadata comes first here because
+       "Older" or "Newer" is what tells the two rows apart. */
+    .post-nav { margin-block-end: var(--ds-spacing-6); }
+    .post-nav .ds-meta { margin: 0 0 var(--ds-spacing-1); }
 
-    .post-tags a {
-        display: inline-block;
-        padding: 0.25rem 0.625rem;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        min-block-size: var(--ds-size-control-sm);
-        align-content: center;
-        color: var(--color-text-muted);
-        text-decoration: none;
-        font-size: 0.85rem;
-    }
-
-    .post-tags a:hover {
-        background: var(--color-surface-hover);
-        color: var(--color-text);
-    }
-
-    .post-nav {
-        display: grid;
-        gap: 1rem;
-        margin: 0 0 1.75rem;
-    }
-
-    @media (min-width: 560px) {
-        .post-nav {
-            grid-template-columns: 1fr 1fr;
-        }
-    }
-
-    .post-nav-link {
-        display: flex;
-        flex-direction: column;
-        gap: 0.2rem;
-        padding: 0.875rem 1rem;
-        border: 1px solid var(--color-border);
-        text-decoration: none;
-        color: inherit;
-    }
-
-    .post-nav-link:hover {
-        background: var(--color-surface);
-    }
-
-    /* When there's no older post, keep the newer one in the right-hand
-       column so the arrow direction still matches its position. */
-    @media (min-width: 560px) {
-        .post-nav-link.is-newer {
-            grid-column: 2;
-            text-align: right;
-        }
-    }
-
-    .post-nav-label {
-        font-size: 0.8rem;
-        color: var(--color-text-muted);
-    }
-
-    .post-nav-title {
-        font-size: 0.95rem;
-        font-weight: 500;
-        line-height: 1.35;
-        color: var(--color-link);
-    }
-
-    .post-nav-link:hover .post-nav-title {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-
-    .back-link {
-        margin: 0;
-    }
+    .back-link { margin: 0; }
 </style>

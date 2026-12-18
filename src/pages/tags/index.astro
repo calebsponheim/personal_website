@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import ContentRow from "../../components/ContentRow.astro";
 import Layout from "../../layouts/Layout.astro";
 import { tagSlug } from "../../utils/tags";
 
@@ -37,48 +38,13 @@ const sortedTags = Array.from(tagMap.entries()).sort(
         sortedTags.length === 0 ? (
             <p>No tags yet.</p>
         ) : (
-            <ul class="tag-cloud">
+            <ul class="ds-content-list" role="list">
                 {sortedTags.map(([slug, { displayName, count }]) => (
-                    <li>
-                        <a href={`/tags/${slug}/`}>
-                            <span class="tag-name">#{displayName}</span>
-                            <span class="tag-count">({count})</span>
-                        </a>
-                    </li>
+                    <ContentRow href={`/tags/${slug}/`} title={`#${displayName}`}>
+                        <Fragment slot="meta">{`${count} ${count === 1 ? "post" : "posts"}`}</Fragment>
+                    </ContentRow>
                 ))}
             </ul>
         )
     }
 </Layout>
-
-<style>
-    .tag-cloud {
-        list-style: none;
-        padding: 0;
-        margin: 2rem 0 0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-    }
-
-    .tag-cloud a {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 0.375rem;
-        padding: 0.375rem 0.75rem;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        color: var(--color-text);
-        text-decoration: none;
-        font-size: 0.9rem;
-    }
-
-    .tag-cloud a:hover {
-        background: var(--color-surface-hover);
-    }
-
-    .tag-count {
-        color: var(--color-text-muted);
-        font-size: 0.8rem;
-    }
-</style>

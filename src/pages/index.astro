@@ -22,8 +22,8 @@ const { availability } = homepageCopy.frontmatter;
             <h1 class="ds-title">Caleb Sponheim, PhD</h1>
             <p class="ds-lede">I lead AI initiatives at <a href="https://www.nngroup.com/people/caleb-sponheim/">Nielsen Norman Group</a>.</p>
             <div class="actions">
-                <a class="ds-action" href={RESUME_URL}>View résumé (PDF)</a>
-                <a class="ds-action" href={`mailto:${EMAIL}`}>Email Caleb</a>
+                <a class="button button-primary" href={RESUME_URL}>View résumé (PDF)</a>
+                <a class="button button-secondary" href={`mailto:${EMAIL}`}>Email Caleb</a>
             </div>
         </div>
 
@@ -41,7 +41,7 @@ const { availability } = homepageCopy.frontmatter;
         </div>
     </div>
 
-    <section class="contact" aria-labelledby="get-in-touch">
+    <section class="contact page-end" aria-labelledby="get-in-touch">
         <h2 id="get-in-touch">Get in touch</h2>
         {availability && <p class="ds-lede">{availability}</p>}
     </section>
@@ -86,26 +86,11 @@ const { availability } = homepageCopy.frontmatter;
         text-wrap: wrap;
     }
 
-    .actions { display: flex; flex-wrap: wrap; gap: var(--ds-spacing-2) var(--ds-spacing-4); }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--ds-spacing-3); }
 
-    .actions a:first-child {
-        padding-inline: var(--ds-spacing-4);
-        background: var(--ds-color-accent-primary);
-        color: var(--ds-color-text-on-accent);
-        text-decoration: none;
-    }
-
-    .actions a:first-child:hover {
-        background: var(--ds-color-accent-hover);
-        text-decoration: underline;
-    }
-
-    .contact {
-        max-width: var(--prose-width);
-        margin-top: var(--ds-spacing-10);
-        padding-top: var(--ds-spacing-6);
-        border-top: 1px solid var(--color-border);
-    }
+    /* The home page is short, so its closing section sits closer than a
+       reading page's. */
+    .contact { margin-block-start: var(--ds-spacing-10); }
 
     .contact h2 {
         margin: 0 0 var(--ds-spacing-2);
