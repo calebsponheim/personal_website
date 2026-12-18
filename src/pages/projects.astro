@@ -1,4 +1,5 @@
 ---
+import PixelVisual from "../components/PixelVisual.astro";
 import ContentRow from "../components/ContentRow.astro";
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
@@ -16,6 +17,13 @@ const projects = (
 // to rank ongoing projects above anything already finished, and a sentinel
 // keeps the comparators to plain number math on both server and client.
 const ONGOING = 9999;
+
+const visuals: Record<string, "mosaic" | "contours" | "stars" | "meter"> = {
+    prove: "mosaic",
+    "design-training": "contours",
+    "nng-articles-and-videos": "stars",
+    "neuroscience-research": "meter",
+};
 
 const SORTS = [
     { value: "relevance", label: "Curated order" },
@@ -73,6 +81,7 @@ const SORTS = [
                             data-start={data.startYear ?? data.endYear ?? ONGOING}
                             data-end={data.endYear ?? ONGOING}
                         >
+                            <PixelVisual slot="visual" kind={visuals[id] ?? "contours"} />
                             {data.dateLabel && <span slot="meta">{data.dateLabel}</span>}
                         </ContentRow>
                     ))}

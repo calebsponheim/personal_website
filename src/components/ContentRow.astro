@@ -16,7 +16,7 @@ const { href, title, summary, image, external = false, ...attributes } = Astro.p
 
 <li class="ds-content-row" {...attributes}>
     <a
-        class:list={["ds-content-link", { "has-image": image, "wide-image": image && image.width > image.height }]}
+        class:list={["ds-content-link", { "has-image": image || Astro.slots.has("visual"), "wide-image": image && image.width > image.height }]}
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
@@ -29,6 +29,7 @@ const { href, title, summary, image, external = false, ...attributes } = Astro.p
             {Astro.slots.has("meta") && <p class="ds-meta"><slot name="meta" /></p>}
             {summary && <p class="ds-content-summary">{summary}</p>}
         </div>
+        {!image && Astro.slots.has("visual") && <div class="thumbnail"><slot name="visual" /></div>}
         {image && (
             <div class="thumbnail">
                 <Image

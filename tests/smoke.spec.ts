@@ -234,21 +234,39 @@ test('headings use Instrument Serif while navigation and body copy stay in Depar
     })).toBeGreaterThan(0);
 });
 
-test('desktop stars can pause and respect reduced motion and mobile layouts', async ({ page }) => {
+test('desktop flow can pause and respects reduced motion and mobile layouts', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
-    const stars = page.locator('.stars');
-    const layer = stars.locator('path').first();
-    await expect(stars).toBeEnabled();
-    await expect(layer).not.toHaveCSS('animation-name', 'none');
-    await stars.click();
-    await expect(layer).toHaveCSS('animation-play-state', 'paused');
-    await stars.press('Enter');
-    await expect(layer).toHaveCSS('animation-play-state', 'running');
+    const flow = page.locator('.flow');
+    const pixels = () => flow.locator('canvas').evaluate(canvas => (canvas as HTMLCanvasElement).toDataURL());
+    await expect(flow).toBeEnabled();
+    await flow.click();
+    await expect(flow).toHaveAccessibleName('Resume flow animation');
+    const paused = await pixels();
+    await flow.press('Enter');
+    await expect.poll(pixels).not.toBe(paused);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(layer).toHaveCSS('animation-name', 'none');
+    await expect(flow).toBeDisabled();
     await page.setViewportSize({ width: 390, height: 800 });
-    await expect(stars).toBeHidden();
+    await expect(flow).toBeHidden();
+});
+
+test('homepage intro runs once and skips reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
+    await expect(page.locator('.intro-lines')).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveAttribute('data-intro');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?intro=replay');
+    await expect(page.locator('html')).not.toHaveAttribute('data-intro');
+});
+
+test('every project has a thumbnail or decorative visual', async ({ page }) => {
+    await page.goto('/projects/');
+    const rows = page.locator('[data-project-list] > li');
+    await expect(rows.locator('.thumbnail :is(img, canvas)')).toHaveCount(await rows.count());
 });
 
 test('bitmap type never gets faux bold or italic', async ({ page }) => {
