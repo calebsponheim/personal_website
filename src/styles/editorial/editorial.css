@@ -75,7 +75,6 @@
   font-family: var(--ds-font-family-reading);
   font-size: var(--ds-font-size-reading);
   line-height: var(--ds-font-leading-reading);
-  font-synthesis: weight style;
 }
 
 .ds-lede { margin-block: 0 var(--ds-spacing-6); }
@@ -88,8 +87,19 @@
   margin-block: var(--ds-spacing-10) var(--ds-spacing-3);
   font-family: inherit;
   line-height: var(--ds-font-leading-snug);
-  font-weight: var(--ds-font-weight-editorial-strong);
+  font-weight: var(--ds-font-weight-regular);
 }
+/* One weight, no synthesis: strong emphasis is inverted, as Key is; light emphasis is a dotted underline
+   (links are solid). */
+.ds-prose :where(strong, b) {
+  font-weight: var(--ds-font-weight-regular);
+  padding-inline: 0.15em;
+  background: var(--ds-color-accent-primary);
+  color: var(--ds-color-text-on-accent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.ds-prose :where(em, i) { font-style: normal; text-decoration: underline dotted; text-underline-offset: 0.19em; }
 .ds-prose h2 { font-size: var(--ds-font-size-editorial-subheading); }
 .ds-prose :where(h3, h4, h5, h6) { font-size: var(--ds-font-size-reading); }
 .ds-prose :where(ul, ol) { padding-inline-start: var(--ds-spacing-6); }
