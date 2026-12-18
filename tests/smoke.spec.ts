@@ -294,7 +294,7 @@ test('mobile intro draws a full-width flow strip beneath the name and closes the
     await expect(page.locator('.intro-lines')).toHaveCount(0);
     const lines = await page.locator('main h1').evaluate(title => {
         const range = document.createRange();
-        range.selectNodeContents(title);
+        range.selectNodeContents(title.querySelector('a')!);
         return range.getClientRects().length;
     });
     expect(lines).toBe(1);
@@ -314,4 +314,20 @@ test('artwork videos are reachable through explicit watch links', async ({ page 
   await sectionNav.getByRole('link', { name: 'Dark', exact: true }).click();
   await expect(page).toHaveURL(/#dark$/);
   await expect(page.getByRole('link', { name: /watch .+ on youtube/i })).toHaveCount(4);
+});
+
+test('the name replaces the replay logo only at compact widths', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const name = page.locator('main h1 a');
+    await name.click();
+    await expect(page).toHaveURL(/intro=replay/);
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
+    await page.setViewportSize({ width: 448, height: 844 });
+    await expect(name).not.toHaveAttribute('href');
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(name).toHaveAttribute('href', '/?intro=replay');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(name).not.toHaveAttribute('href');
 });
