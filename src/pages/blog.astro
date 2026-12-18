@@ -18,8 +18,10 @@ const posts = (
     title="Blog · Caleb Sponheim"
     description="Essays and notes on applied research, AI, and design."
 >
-    <h1 class="ds-title">Blog</h1>
-    <p class="topic-link"><a class="ds-action" href="/tags/">Browse by topic</a></p>
+    <div class="index-head">
+        <h1 class="ds-title">Blog</h1>
+        <p class="topic-link"><a class="ds-action" href="/tags/">Browse by topic</a></p>
+    </div>
     {posts.length === 0 ? (
         <p>Posts coming soon.</p>
     ) : (
@@ -34,13 +36,13 @@ const posts = (
 </Layout>
 
 <style>
-    .topic-link { margin: 0 0 var(--ds-spacing-4); }
-
     .blog-feed {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
         gap: 0 var(--ds-spacing-3);
-        margin-block: var(--ds-spacing-5) 0;
+        margin: 0;
+        padding: var(--ds-spacing-2) var(--inset);
+        border-top: var(--rule);
     }
 </style>

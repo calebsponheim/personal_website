@@ -51,17 +51,13 @@ const { displayName, posts } = Astro.props;
     <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a class="ds-action" href="/tags/">← All tags</a>
     </nav>
-    <h1 class="ds-title">#{displayName}</h1>
-    <p class="post-count ds-meta">
-        {`${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
-    </p>
-
+    <div class="index-head">
+        <h1 class="ds-title">#{displayName}</h1>
+        <p class="post-count ds-meta">
+            {`${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
+        </p>
+    </div>
     <ul class="ds-content-list" role="list">
         {posts.map((post) => <BlogRow post={post} />)}
     </ul>
 </Layout>
-
-<style>
-    .breadcrumbs { margin: 0 0 var(--ds-spacing-3); }
-    .post-count { margin: 0 0 var(--ds-spacing-6); }
-</style>

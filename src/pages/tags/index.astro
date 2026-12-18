@@ -38,7 +38,7 @@ const sortedTags = Array.from(tagMap.entries()).sort(
         sortedTags.length === 0 ? (
             <p>No tags yet.</p>
         ) : (
-            <ul class="ds-content-list" role="list">
+            <ul class="ds-content-list tag-index" role="list">
                 {sortedTags.map(([slug, { displayName, count }]) => (
                     <ContentRow href={`/tags/${slug}/`} title={`#${displayName}`}>
                         <Fragment slot="meta">{`${count} ${count === 1 ? "post" : "posts"}`}</Fragment>

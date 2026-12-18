@@ -9,7 +9,7 @@ import Layout from "../layouts/Layout.astro";
     <div class="not-found">
         <h1 class="ds-title">That page doesn't exist.</h1>
         <p class="ds-lede">Try one of these pages.</p>
-        <ul>
+        <ul role="list">
             <li><a href="/">Home</a></li>
             <li><a href="/projects">Browse projects</a></li>
             <li><a href="/blog">Blog</a></li>
@@ -19,12 +19,23 @@ import Layout from "../layouts/Layout.astro";
 </Layout>
 
 <style>
-    .not-found > p { margin: 0; }
-
     ul {
-        margin: var(--ds-spacing-2) 0 0;
-        padding-inline-start: var(--ds-spacing-6);
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        gap: 1px;
+        border-top: var(--rule);
+        background: var(--ds-color-border-default);
     }
 
-    li a { display: inline-flex; align-items: center; min-block-size: var(--ds-size-control-touch); }
+    li a {
+        display: flex;
+        justify-content: center;
+        padding: var(--ds-spacing-4);
+        background: var(--ds-color-surface-default);
+    }
+    li a:hover { background: var(--ds-color-surface-hover); }
+    @media (min-width: 48rem) { ul { grid-template-columns: repeat(4, 1fr); } }
 </style>

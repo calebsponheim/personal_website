@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import ReadingBody from "../../components/ReadingBody.astro";
 import Layout from "../../layouts/Layout.astro";
 
 // Pre-render one static page per non-external project at build time.
@@ -21,7 +22,6 @@ type Props = { project: CollectionEntry<"projects"> };
 const { project } = Astro.props;
 
 const { Content, headings } = await render(project);
-const sections = headings.filter(({ depth }) => depth === 2);
 ---
 
 <Layout
@@ -35,24 +35,19 @@ const sections = headings.filter(({ depth }) => depth === 2);
             <a class="ds-action" href="/projects/">← All projects</a>
         </nav>
         <header class="project-header">
-            <h1 class="ds-title">{project.data.title}</h1>
-            {
-                project.data.description && (
-                    <p class="ds-lede">{project.data.description}</p>
-                )
-            }
-            {
-                project.data.dateLabel && (
-                    <p class="project-meta ds-meta">{project.data.dateLabel}</p>
-                )
-            }
-            {sections.length >= 3 && (
-                <nav class="project-sections" aria-label="On this page">
-                    <ul class="ds-nav" role="list">
-                        {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
-                    </ul>
-                </nav>
-            )}
+            <div class="reading-intro">
+                <h1 class="ds-title">{project.data.title}</h1>
+                {
+                    project.data.description && (
+                        <p class="ds-lede">{project.data.description}</p>
+                    )
+                }
+                {
+                    project.data.dateLabel && (
+                        <p class="project-meta ds-meta">{project.data.dateLabel}</p>
+                    )
+                }
+            </div>
             {
                 project.data.heroImage && (
                     <Image
@@ -66,9 +61,9 @@ const sections = headings.filter(({ depth }) => depth === 2);
                 )
             }
         </header>
-        <div class="ds-prose">
+        <ReadingBody headings={headings}>
             <Content />
-        </div>
+        </ReadingBody>
         <footer class="page-end">
             <p class="back-link">
                 <a class="ds-action" href="/projects/">← Back to all projects</a>
@@ -76,11 +71,3 @@ const sections = headings.filter(({ depth }) => depth === 2);
         </footer>
     </article>
 </Layout>
-
-<style>
-    .project-return, .project-sections { margin-block-end: var(--ds-spacing-3); }
-    .project-sections ul { list-style: none; margin: 0; padding: 0; }
-    .project-sections a { text-decoration: underline; }
-
-    .back-link { margin: 0; }
-</style>

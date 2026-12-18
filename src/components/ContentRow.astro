@@ -16,7 +16,7 @@ const { href, title, summary, image, external = false, ...attributes } = Astro.p
 
 <li class="ds-content-row" {...attributes}>
     <a
-        class:list={["ds-content-link", { "has-image": image }]}
+        class:list={["ds-content-link", { "has-image": image, "wide-image": image && image.width > image.height }]}
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
@@ -30,48 +30,67 @@ const { href, title, summary, image, external = false, ...attributes } = Astro.p
             {summary && <p class="ds-content-summary">{summary}</p>}
         </div>
         {image && (
-            <Image
-                src={image}
-                alt=""
-                widths={[96, 144, 192, 288]}
-                sizes="(min-width: 768px) 144px, (min-width: 400px) 96px, 64px"
-                class="row-thumbnail"
-            />
+            <div class="thumbnail">
+                <Image
+                    src={image}
+                    alt=""
+                    widths={[160, 320, 480, 800]}
+                    sizes={image.width > image.height
+                        ? "(min-width: 72rem) 400px, (min-width: 36rem) 33vw, 100vw"
+                        : "(min-width: 72rem) 400px, 33vw"}
+                />
+            </div>
         )}
     </a>
     {Astro.slots.has("after") && <div class="row-after"><slot name="after" /></div>}
 </li>
 
 <style>
+    .ds-content-title > span:first-child { text-decoration: underline; text-underline-offset: 0.18em; }
+    .row-after { padding: var(--ds-spacing-1) var(--inset); border-top: var(--rule); }
+
     .ds-content-link.has-image {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 4rem;
+        grid-template-columns: minmax(0, 1fr) 35%;
+        align-items: stretch;
+        gap: 0;
     }
 
-    .ds-content-title > span:first-child { text-decoration: underline; text-underline-offset: 0.18em; }
-
-    .row-thumbnail {
+    .thumbnail {
+        position: relative;
+        border-left: var(--rule);
+    }
+    .thumbnail img {
+        position: absolute;
+        inset: 0;
         width: 100%;
-        height: auto;
-        aspect-ratio: 4 / 3;
+        height: 100%;
         object-fit: cover;
     }
 
-    .row-after { padding-block-end: var(--ds-spacing-4); }
-
-    @media (min-width: 25rem) {
-        .ds-content-link.has-image { grid-template-columns: minmax(0, 1fr) 6rem; }
-    }
-
     @media (width < 48rem) {
-        .ds-content-link.has-image { row-gap: var(--ds-spacing-1); }
+        .ds-content-link.has-image { grid-template-columns: minmax(0, 1fr) 32%; }
         .has-image .ds-content-copy { display: contents; }
-        .has-image .ds-content-title, .has-image .ds-meta { grid-column: 1; }
-        .has-image .ds-content-summary { grid-column: 1 / -1; }
-        .row-thumbnail { grid-area: 1 / 2 / span 2; }
+        .has-image .ds-content-title { padding: var(--inset); }
+        .has-image .ds-meta { margin: 0; padding: 0 var(--inset) var(--inset); }
+        .has-image .ds-content-summary {
+            grid-column: 1 / -1;
+            margin: 0;
+            padding: var(--inset);
+            border-top: var(--rule);
+        }
+        .thumbnail { grid-area: 1 / 2 / span 2; }
+        .thumbnail img { object-fit: contain; }
     }
 
-    @media (min-width: 48rem) {
-        .ds-content-link.has-image { grid-template-columns: minmax(0, 1fr) 9rem; }
+    @media (width < 36rem) {
+        .ds-content-link.wide-image { grid-template-columns: minmax(0, 1fr); }
+        .wide-image .ds-content-summary { grid-row: 4; }
+        .wide-image .thumbnail {
+            grid-area: 3 / 1;
+            border-left: 0;
+            border-top: var(--rule);
+        }
+        .wide-image .thumbnail img { position: static; display: block; height: auto; }
     }
 </style>

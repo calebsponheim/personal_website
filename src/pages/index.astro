@@ -1,7 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
-import portrait from "../assets/portrait.webp";
+import Stars from "../components/Stars.astro";
+import portrait from "../assets/portrait-square.jpg";
 // Home page prose lives in Markdown rather than in this component so the copy
 // can be edited (or edited through a Git-based CMS) without touching JSX.
 // `src/copy/` sits outside `src/pages/`, so it never becomes a route.
@@ -18,84 +19,106 @@ const { availability } = homepageCopy.frontmatter;
     description="Caleb Sponheim leads AI work at Nielsen Norman Group, where he teaches people to design products that use AI and tests AI tools on everyday tasks."
 >
     <div class="home">
-        <div class="intro">
-            <h1 class="ds-title">Caleb Sponheim, PhD</h1>
+        <h1 class="ds-title">Caleb Sponheim, PhD</h1>
+        <div class="intro ds-prose">
             <p class="ds-lede">I lead AI initiatives at <a href="https://www.nngroup.com/people/caleb-sponheim/">Nielsen Norman Group</a>.</p>
-            <div class="actions">
-                <a class="button button-primary" href={RESUME_URL}>View résumé (PDF)</a>
-                <a class="button button-secondary" href={`mailto:${EMAIL}`}>Email Caleb</a>
-            </div>
+            <homepageCopy.Content />
+        </div>
+
+        <div class="actions">
+            <Stars />
+            <a href={RESUME_URL}>View résumé (PDF)</a>
+            <a href={`mailto:${EMAIL}`}>Email Caleb</a>
         </div>
 
         <div class="portrait">
             <Image
                 src={portrait}
                 alt="Portrait of Caleb Sponheim"
-                widths={[200, 400, 600]}
-                sizes="(min-width: 768px) 300px, 184px"
+                widths={[320, 480, 800]}
+                sizes="(min-width: 72rem) 404px, 35vw"
             />
         </div>
 
-        <div class="bio ds-prose">
-            <homepageCopy.Content />
-        </div>
+        <section class="contact" aria-labelledby="get-in-touch">
+            <h2 id="get-in-touch">Get in touch</h2>
+            {availability && <p class="ds-lede">{availability}</p>}
+        </section>
     </div>
-
-    <section class="contact page-end" aria-labelledby="get-in-touch">
-        <h2 id="get-in-touch">Get in touch</h2>
-        {availability && <p class="ds-lede">{availability}</p>}
-    </section>
 </Layout>
 
 <style>
     .home {
         display: grid;
-        gap: var(--ds-spacing-6);
-        align-items: start;
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .portrait {
-        /* The matte supplies color only where the stepped edge extends beyond the photo. */
-        background: url("../assets/portrait-matte.svg") center / 100% 100% no-repeat;
-        mask: url("../assets/portrait-matte.svg") center / 100% 100% no-repeat;
-        display: block;
-        width: min(100%, 11.5rem);
-        height: auto;
-    }
-
-    .portrait img {
-        display: block;
-        width: 100%;
-        height: auto;
-    }
-
-    @media (min-width: 48rem) {
-        .home {
-            grid-template-columns: minmax(0, 1fr) minmax(12rem, 18.75rem);
-            grid-template-areas: "intro portrait" "bio portrait";
-            column-gap: var(--ds-spacing-12);
-        }
-
-        .intro { grid-area: intro; }
-        .bio { grid-area: bio; }
-        .portrait { grid-area: portrait; width: 100%; }
-    }
-
-    .intro h1 {
+    .home > :is(h1, .intro, .contact) {
+        padding: var(--inset);
+        margin: 0;
         max-inline-size: none;
-        text-wrap: wrap;
     }
 
-    .actions { display: flex; flex-wrap: wrap; gap: var(--ds-spacing-3); }
+    .intro, .actions a, .contact { border-top: var(--rule); }
+    .portrait { display: none; }
 
-    /* The home page is short, so its closing section sits closer than a
-       reading page's. */
-    .contact { margin-block-start: var(--ds-spacing-10); }
+    .actions {
+        display: grid;
+        grid-template-rows: repeat(2, 1fr);
+    }
+
+    .actions a {
+        padding: var(--ds-spacing-3);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: var(--ds-size-control-touch);
+        text-align: center;
+    }
+    .actions a:hover { background: var(--ds-color-surface-hover); }
+    .actions a:focus-visible { outline-color: currentColor; outline-offset: -4px; }
 
     .contact h2 {
         margin: 0 0 var(--ds-spacing-2);
-        font: var(--ds-font-size-editorial-subheading)/var(--ds-font-leading-snug) var(--ds-font-family-reading);
+        font-size: var(--ds-font-size-editorial-heading);
+        line-height: var(--ds-font-leading-snug);
+        font-weight: var(--ds-font-weight-regular);
     }
 
     .contact p { margin: 0; }
+
+    @media (min-width: 48rem) {
+        .home {
+            grid-template-columns: 43% 22% 35%;
+            grid-template-areas:
+                "title title portrait"
+                "intro actions portrait"
+                "intro contact contact";
+            grid-template-rows: auto minmax(min(23vw, 18rem), 1fr) auto;
+        }
+
+        .home h1 { grid-area: title; }
+        .intro { grid-area: intro; }
+        .actions, .portrait, .contact { border-left: var(--rule); }
+        .actions {
+            grid-area: actions;
+            grid-template-rows: minmax(0, 2fr) 1fr 1fr;
+            border-top: var(--rule);
+        }
+        .contact { grid-area: contact; }
+
+        .portrait {
+            display: block;
+            grid-area: portrait;
+            position: relative;
+        }
+        .portrait img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+        }
+    }
 </style>
