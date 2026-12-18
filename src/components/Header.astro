@@ -13,7 +13,11 @@ const themeChoices = [
 
 <header class="ds-header">
     <div class="ds-container">
-        <a class="brand ds-action" href="/" aria-label="Caleb Sponheim — home">
+        <a
+            class="brand ds-action"
+            href={isHome ? "/?intro=replay" : "/"}
+            aria-label={isHome ? "Caleb Sponheim — replay intro" : "Caleb Sponheim — home"}
+        >
             <Logo />
             {!isHome && <span>Caleb Sponheim</span>}
         </a>

@@ -220,7 +220,7 @@ test('two theme choices follow the device until overridden and can resume follow
   await expect(root).toHaveCSS('color-scheme', 'light');
 });
 
-test('headings use Instrument Serif while navigation and body copy stay in Departure Mono', async ({ page }) => {
+test('headings use Instrument Serif while navigation and homepage copy stay in Departure Mono', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('main h1')).toHaveCSS('font-family', /Instrument Serif/);
     await expect(page.locator('.contact h2')).toHaveCSS('font-family', /Instrument Serif/);
@@ -234,7 +234,7 @@ test('headings use Instrument Serif while navigation and body copy stay in Depar
     })).toBeGreaterThan(0);
 });
 
-test('desktop flow can pause and respects reduced motion and mobile layouts', async ({ page }) => {
+test('flow can pause and respects reduced motion at both widths', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     const flow = page.locator('.flow');
@@ -248,7 +248,9 @@ test('desktop flow can pause and respects reduced motion and mobile layouts', as
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(flow).toBeDisabled();
     await page.setViewportSize({ width: 390, height: 800 });
-    await expect(flow).toBeHidden();
+    await expect(flow).toBeVisible();
+    await expect(flow).toBeDisabled();
+    await expect(page.locator('.portrait')).toBeHidden();
 });
 
 test('homepage intro runs once and skips reduced motion', async ({ page }) => {
@@ -258,6 +260,10 @@ test('homepage intro runs once and skips reduced motion', async ({ page }) => {
     await expect(page.locator('.intro-lines')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('html')).not.toHaveAttribute('data-intro');
+    await page.locator('.brand').click();
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
+    await page.goto('/projects/');
+    await expect(page.locator('.brand')).toHaveAttribute('href', '/');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/?intro=replay');
     await expect(page.locator('html')).not.toHaveAttribute('data-intro');
@@ -269,11 +275,37 @@ test('every project has a thumbnail or decorative visual', async ({ page }) => {
     await expect(rows.locator('.thumbnail :is(img, canvas)')).toHaveCount(await rows.count());
 });
 
-test('bitmap type never gets faux bold or italic', async ({ page }) => {
-  await page.goto('/projects/lemon/');
-  const strong = page.locator('.ds-prose strong').first();
-  await expect(strong).toHaveCSS('font-weight', '400');
-  await expect(page.locator('body')).toHaveCSS('font-synthesis', 'none');
+test('long-form prose uses Newsreader with real bold emphasis', async ({ page }) => {
+    for (const path of ['/about/', '/blog/i-built-my-companys-institutional-ai-agent/', '/projects/lemon/']) {
+        await page.goto(path);
+        await expect(page.locator('.ds-prose p').first()).toHaveCSS('font-family', /Newsreader/);
+        await expect(page.locator('header nav')).toHaveCSS('font-family', /Departure Mono/);
+    }
+    await expect(page.locator('.ds-prose strong').first()).toHaveCSS('font-weight', '650');
+    await expect(page.locator('body')).toHaveCSS('font-synthesis', 'none');
+    expect(await page.evaluate(async () => (await document.fonts.load('650 20px Newsreader')).length)).toBeGreaterThan(0);
+});
+
+test('mobile intro draws a full-width flow strip beneath the name and closes the footer', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
+    await expect(page.locator('.intro-lines')).toHaveCount(0);
+    const lines = await page.locator('main h1').evaluate(title => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return range.getClientRects().length;
+    });
+    expect(lines).toBe(1);
+    const heading = await page.locator('main h1').boundingBox();
+    const strip = await page.locator('.flow').boundingBox();
+    expect(strip!.y).toBeCloseTo(heading!.y + heading!.height, 0);
+    expect(strip!.width).toBe(heading!.width);
+    await expect(page.locator('body')).toHaveCSS('border-bottom-width', '1px');
+    await expect(page.locator('.flow')).toBeEnabled();
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveAttribute('data-intro');
 });
 
 test('artwork videos are reachable through explicit watch links', async ({ page }) => {

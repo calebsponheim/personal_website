@@ -1,7 +1,9 @@
 import type { OGImageOptions } from "astro-og-canvas";
 
-const OG_BACKGROUND = "./src/assets/og-ascii-field.png";
+const OG_BACKGROUND = "./src/assets/og-grid.png";
 const OG_FONTS = [
+    "./src/assets/fonts/instrument-serif.woff2",
+    "./src/styles/editorial/fonts/DepartureMono-Regular.woff2",
     "./src/assets/fonts/inter-variable.woff2",
 ];
 
@@ -35,12 +37,13 @@ export function wrapOgTitle(title: string, lineLength = 24, maxLines = 3) {
 export function ogImageOptions(
     title: string,
     description: string,
-    titleSize = 54,
+    titleSize = 51,
+    descriptionSize = 28,
 ): OGImageOptions {
     return {
         title: wrapOgTitle(title),
         description,
-        bgGradient: [[255, 255, 255]],
+        bgGradient: [[229, 231, 232]],
         bgImage: {
             path: OG_BACKGROUND,
             fit: "cover",
@@ -51,17 +54,17 @@ export function ogImageOptions(
         font: {
             title: {
                 size: titleSize,
-                color: [25, 25, 24],
-                weight: "Bold",
+                color: [37, 40, 42],
+                weight: "Normal",
                 lineHeight: 1.03,
-                families: ["Inter"],
+                families: ["Instrument Serif", "Inter"],
             },
             description: {
-                size: 22,
-                color: [59, 59, 191],
-                weight: "SemiBold",
+                size: descriptionSize,
+                color: [37, 40, 42],
+                weight: "Normal",
                 lineHeight: 1.2,
-                families: ["Inter"],
+                families: ["Departure Mono", "Inter"],
             },
         },
     };

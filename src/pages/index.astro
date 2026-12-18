@@ -21,15 +21,15 @@ const { availability } = homepageCopy.frontmatter;
 >
     <div class="home">
         <h1 class="ds-title">Caleb Sponheim, PhD</h1>
+        <button class="flow" type="button" aria-label="Flow field" disabled>
+            <PixelVisual kind="flow" />
+        </button>
         <div class="intro ds-prose">
             <p class="ds-lede">I lead AI initiatives at <a href="https://www.nngroup.com/people/caleb-sponheim/">Nielsen Norman Group</a>.</p>
             <homepageCopy.Content />
         </div>
 
         <div class="actions">
-            <button class="flow" type="button" aria-label="Flow field" disabled>
-                <PixelVisual kind="flow" />
-            </button>
             <a href={RESUME_URL}>View résumé (PDF)</a>
             <a href={`mailto:${EMAIL}`}>Email Caleb</a>
         </div>
@@ -75,7 +75,19 @@ const { availability } = homepageCopy.frontmatter;
     }
 
     .intro, .actions a, .contact { border-top: var(--rule); }
-    .portrait, .flow, .dither { display: none; }
+    .portrait, .dither { display: none; }
+
+    .flow {
+        position: relative;
+        display: block;
+        height: clamp(4rem, 20vw, 6rem);
+        border: 0;
+        border-top: var(--rule);
+        padding: 0;
+        background: transparent;
+        outline-offset: -4px;
+    }
+    .flow:enabled { cursor: pointer; }
 
     .actions {
         display: grid;
@@ -102,35 +114,29 @@ const { availability } = homepageCopy.frontmatter;
 
     .contact p { margin: 0; }
 
+    @media (width < 48rem) {
+        .home h1 {
+            font-size: clamp(var(--ds-font-size-editorial-heading), 11.8vw, var(--ds-font-size-editorial-display));
+        }
+    }
+
     @media (min-width: 48rem) {
         .home {
             grid-template-columns: 43% 22% 35%;
             grid-template-areas:
                 "title title portrait"
+                "intro flow portrait"
                 "intro actions portrait"
                 "intro contact contact";
-            grid-template-rows: auto minmax(min(23vw, 18rem), 1fr) auto;
+            grid-template-rows: auto repeat(2, minmax(min(11.5vw, 9rem), 1fr)) auto;
         }
 
         .home h1 { grid-area: title; }
         .intro { grid-area: intro; }
-        .actions, .portrait, .contact { border-left: var(--rule); }
-        .actions {
-            grid-area: actions;
-            grid-template-rows: minmax(0, 2fr) 1fr 1fr;
-            border-top: var(--rule);
-        }
+        .flow, .actions, .portrait, .contact { border-left: var(--rule); }
+        .flow { grid-area: flow; height: auto; }
+        .actions { grid-area: actions; }
         .contact { grid-area: contact; }
-
-        .flow {
-            position: relative;
-            display: block;
-            border: 0;
-            padding: 0;
-            background: transparent;
-            outline-offset: -4px;
-        }
-        .flow:enabled { cursor: pointer; }
 
         .portrait {
             display: block;

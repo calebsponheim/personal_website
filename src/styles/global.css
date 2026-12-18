@@ -8,6 +8,27 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: "Newsreader";
+    src: url("../assets/fonts/newsreader-variable.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+/* Reading pages use proportional type, leaving the homepage and indexes compact. */
+.ds-main > .ds-prose, .reading-page :is(.ds-prose, .ds-lede) {
+    font-family: "Newsreader", Georgia, serif;
+    font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.25rem);
+    line-height: 1.55;
+}
+
+:is(.ds-main, .reading-body) > .ds-prose :is(strong, b) {
+    font-weight: 650;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
 .ds-site main :is(h1, h2, h3, h4, h5, h6, .ds-content-title) {
     font-family: "Instrument Serif", serif;
     letter-spacing: normal;
@@ -62,6 +83,8 @@
     max-width: var(--ds-size-container-page);
     margin: 0 auto;
     border-inline: var(--rule);
+    border-bottom: var(--rule);
+    margin-bottom: var(--inset);
     box-sizing: border-box;
 }
 
@@ -134,7 +157,7 @@
     .ds-site {
         width: 94%;
         margin-block: var(--inset);
-        border-block: var(--rule);
+        border-top: var(--rule);
     }
     .index-head:has(> :last-child:not([hidden])),
     .reading-page > header:has(.ds-media) {
