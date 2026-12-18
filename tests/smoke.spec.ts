@@ -51,6 +51,22 @@ test('the home page exposes canonical and social metadata', async ({ page }) => 
   );
 });
 
+test('posts and projects share their own generated 1200×630 cards', async ({ page, request }) => {
+  for (const [route, card] of [
+    ['/blog/lemon-lessons-pt-2-why-we-didnt-just-download-an-agent/', '/og/lemon-lessons-pt-2-why-we-didnt-just-download-an-agent.png'],
+    ['/projects/lemon/', '/og/projects/lemon.png'],
+  ]) {
+    await page.goto(route);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `https://calebsponheim.com${card}`);
+    const image = await request.get(card);
+    expect(image.status(), card).toBe(200);
+    expect(image.headers()['content-type']).toBe('image/png');
+    // PNG width and height sit at fixed offsets in the IHDR chunk.
+    const bytes = await image.body();
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], card).toEqual([1200, 630]);
+  }
+});
+
 test('the home page links a locally hosted resume and a direct mailto', async ({
   page,
 }) => {

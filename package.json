@@ -18,7 +18,8 @@
     "check": "astro check",
     "preview:worker": "wrangler dev --local --ip 127.0.0.1 --port 4321",
     "test:e2e:dev": "SITE_TEST_MODE=dev playwright test",
-    "edit": "node editor/server.mjs"
+    "edit": "node editor/server.mjs",
+    "test:editor": "node --test editor/editor.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

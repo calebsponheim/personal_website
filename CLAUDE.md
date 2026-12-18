@@ -12,6 +12,7 @@ npm run preview      # Serve ./dist/ locally
 npm run test:e2e     # Built site under local Cloudflare runtime; build first
 npm run test:e2e:dev # Optional tests against Astro dev
 npm run test:e2e:ui  # Playwright UI mode
+npm run test:editor  # Local writing editor, against a disposable copy
 npm run pw:codegen   # Record interactions against the dev server
 ```
 
@@ -38,7 +39,7 @@ src/
 ├── content.config.ts      Zod schemas for the `blog` and `projects` collections
 ├── copy/home.md           Home page prose + positioning frontmatter (see "Copy in Markdown")
 ├── pages/                 Routes — index, blog, blog/[...slug], projects, projects/[...slug], tags, og, rss
-│   ├── og/[...slug].ts    Auto-generated 1200×630 OG PNGs via astro-og-canvas
+│   ├── og/[...slug].ts    Auto-generated 1200×630 OG PNGs for posts and projects
 │   └── rss.xml.js         RSS 2.0 feed at /rss.xml
 ├── layouts/Layout.astro   <head> meta (SEO, OG, Twitter card, RSS auto-discovery)
 ├── components/            Header, Footer, Navigation (small set)
@@ -54,7 +55,7 @@ tests/smoke.spec.ts        Playwright smoke test
 
 ## Non-obvious conventions
 
-**Draft filter.** `import.meta.env.DEV || !data.draft` — drafts are visible in dev, hidden at build. The pattern is duplicated across every place that queries `getCollection`: [blog.astro](src/pages/blog.astro), [blog/[...slug].astro](src/pages/blog/[...slug].astro), [og/[...slug].ts](src/pages/og/[...slug].ts), [rss.xml.js](src/pages/rss.xml.js), [projects.astro](src/pages/projects.astro), and [projects/[...slug].astro](src/pages/projects/[...slug].astro). If you add a new view of either collection, keep this filter consistent.
+**Draft filter.** `import.meta.env.DEV || !data.draft` — drafts are visible in dev, hidden at build. The pattern is duplicated across every place that queries `getCollection`: [blog.astro](src/pages/blog.astro), [blog/[...slug].astro](src/pages/blog/[...slug].astro), [og/[...slug].ts](src/pages/og/[...slug].ts), [projects.astro](src/pages/projects.astro), and [projects/[...slug].astro](src/pages/projects/[...slug].astro). If you add a new view of either collection, keep this filter consistent. [rss.xml.js](src/pages/rss.xml.js) is the one exception: the feed always leaves drafts out.
 
 **Projects sort by `order`, not date.** Unlike blog posts (sorted reverse-chronologically by `pubDate`), projects use a hand-set integer `order` field so the page tells a curated story. Spaced increments (10, 20, 30…) make reordering cheap without renumbering everything.
 
@@ -70,7 +71,7 @@ tests/smoke.spec.ts        Playwright smoke test
 
 **Markdown figures from titled images.** [src/lib/rehype-image-figures.js](src/lib/rehype-image-figures.js) rewrites any standalone Markdown image with a title — `![alt](./photo.jpg "caption text")` — into `<figure><img><figcaption>`. Inline images (mixed with text in a paragraph) stay as `<img>`. Use the title slot for the visible caption; the alt stays alt.
 
-**OG images are baked at build time.** Each non-draft post gets a PNG at `/og/{slug}.png` rendered by `astro-og-canvas` with dark gradient + blue accent bar. `Layout.astro` falls back to this URL when a post has no `heroImage`.
+**OG images are baked at build time.** Each post gets a 1200×630 PNG at `/og/{slug}.png`, and each project sub-page one at `/og/projects/{slug}.png`, rendered by `astro-og-canvas` on the shared grid artwork. Pages always share these cards, never their hero images: `Layout.astro` declares every share image as 1200×630, and heroes vary in size and format (some platforms reject WebP). Other pages fall back to `/og/site.png`.
 
 **Reading time.** 225 wpm, computed by `src/utils/posts.ts` for the writing index, topics, and post pages.
 
@@ -85,14 +86,14 @@ Schema lives in [src/content.config.ts](src/content.config.ts) and is the source
 - `heroImage: ./cover.webp` — relative path resolved by Astro's `image()` helper. Files live alongside the post (`src/content/blog/my-post/cover.webp`).
 - `pubDate: 2026-05-13` — YAML date, coerced to `Date`.
 - `draft: true` — see "Draft filter" above.
-- `canonicalUrl` — set when a post was published elsewhere first (Substack etc.); the post page renders an "Originally published at…" note and the URL is used for the `<link rel="canonical">`.
+- `canonicalUrl` — set when a post was published elsewhere first (Substack etc.); the post page renders an "Originally published at…" note and the URL is passed to `Layout.astro`'s `canonical` prop, which uses it for `<link rel="canonical">` and `og:url`.
 - `tags: ["AI", "lemon"]` — render through `tagSlug()` for any URL.
 
 ## Editorial design system
 
 The shared editorial stylesheet, generated tokens, and Departure Mono font are checked in under [src/styles/editorial/](src/styles/editorial/). [Layout.astro](src/layouts/Layout.astro) imports the export, supplies the page landmarks, and wraps bare Markdown pages in the shared prose class. The site can build without the design-system checkout.
 
-Keep colors and typography tied to semantic tokens. The header offers the design system’s three theme choices as compact icon-only toggles (named for assistive tech and in a hover title): System (the default, following the operating system), Light, and Dark. The external `public/theme.js` mirrors the system’s `src/lib/theme.ts`: it applies a saved Light or Dark choice before paint under the same `ds-theme` key, and choosing System clears it. Use `ds-title`, `ds-prose`, and the plain HTML content-list patterns for new publishing surfaces; lists of destinations (posts, topics, neighbouring posts) are content lists, not boxed chips or cards. `global.css` holds the few site additions, all on semantic tokens: `button-primary`/`button-secondary` links matching the system’s Button, and the `page-end` closing rule. Keep prose left-aligned to the outer content gutter. Departure Mono serves the interface, headings, and prose through distinct type roles. Open Graph renders continue using the local Inter font.
+Keep colors and typography tied to semantic tokens. The header offers two compact icon-only theme toggles (named for assistive tech and in a hover title): Light and Dark. With no saved choice the site follows the operating system, and the toggle matching it shows as selected. The external `public/theme.js` applies a saved Light or Dark choice before paint under the design system’s `ds-theme` key; choosing the theme that matches the operating system clears it, so the site resumes following the device. Use `ds-title`, `ds-prose`, and the plain HTML content-list patterns for new publishing surfaces; lists of destinations (posts, topics, neighbouring posts) are content lists, not boxed chips or cards. `global.css` holds the few site additions, all on semantic tokens: `button-primary`/`button-secondary` links matching the system’s Button, and the `page-end` closing rule. Keep prose left-aligned to the outer content gutter. Departure Mono serves the interface, headings, and prose through distinct type roles. Open Graph cards use local copies of Instrument Serif and Departure Mono, with Inter as a fallback (see [src/lib/og-image.ts](src/lib/og-image.ts)); there is no web font fetched at build time.
 
 The page shell includes a skip link with a focusable main target. Preserve visible keyboard focus, 44px primary targets, announcement of project reorders, and an accessible notice when a link opens another tab. Keep interaction order consistent with reading order.
 
@@ -105,6 +106,9 @@ To refresh the snapshot, run `npm run export:editorial -- /absolute/path/to/pers
 - Astro components: frontmatter is TypeScript-typed via `interface Props` where it matters (see `Layout.astro`).
 
 ## Gotchas
+
+- Internal links end in `/` (`/about/`, not `/about`). Pages build to directories, and Cloudflare redirects a slashless URL before serving it.
+- `public/_headers` caches `/_astro/*` for a year as `immutable`. That is safe only because Astro fingerprints those file names; don't put unhashed files there.
 
 - `Astro.site` is only set in builds where `site:` is configured (it is — `calebsponheim.com`). `Layout.astro` falls back gracefully but anything that builds absolute URLs needs to handle the dev case.
 - `dist/` and `.astro/` are build artifacts. Don't edit them; don't read them as source of truth.

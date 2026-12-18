@@ -43,7 +43,8 @@ const readingMinutes = readingTime(post.body);
 <Layout
     title={`${post.data.title} · Caleb Sponheim`}
     description={post.data.description}
-    image={post.data.heroImage?.src ?? `/og/${post.id}.png`}
+    image={`/og/${post.id}.png`}
+    canonical={post.data.canonicalUrl}
     ogType="article"
     publishedTime={post.data.pubDate}
 >
@@ -79,7 +80,7 @@ const readingMinutes = readingTime(post.body);
                             Originally published at{" "}
                             <a
                                 href={post.data.canonicalUrl}
-                                rel="canonical noopener"
+                                rel="noopener"
                             >
                                 {new URL(post.data.canonicalUrl).hostname}
                             </a>

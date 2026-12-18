@@ -34,14 +34,17 @@ const copy = homepageCopy.frontmatter;
             <a href={`mailto:${EMAIL}`}>{copy.emailLabel}</a>
         </div>
 
+        {/* Above the fold on desktop, so load it eagerly. Below 48rem the
+            portrait is hidden; the 1px size makes those screens fetch only
+            the smallest candidate instead of the full image. */}
         <div class="portrait">
             <div class="portrait-render">
                 <Image
                     src={portrait}
-                    loading="lazy"
+                    loading="eager"
                     alt={copy.portraitAlt}
                     widths={[320, 480, 800]}
-                    sizes="(min-width: 72rem) 404px, 35vw"
+                    sizes="(min-width: 72rem) 404px, (min-width: 48rem) 35vw, 1px"
                 />
                 <svg class="dither" aria-hidden="true" shape-rendering="crispEdges">
                     <pattern id="threshold" width="8" height="8" patternUnits="userSpaceOnUse">

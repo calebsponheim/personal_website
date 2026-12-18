@@ -6,3 +6,8 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+
+# Astro fingerprints everything in /_astro/, so a changed file gets a new
+# name. Browsers can keep these for a year without revalidating.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

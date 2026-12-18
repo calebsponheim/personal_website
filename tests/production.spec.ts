@@ -43,3 +43,22 @@ test('built project sorting works under the production security policy', async (
     await expect(page).toHaveURL(/\?sort=oldest/);
     expect(errors).toEqual([]);
 });
+
+test('fingerprinted assets are cached long-term and pages are not', async ({ page, request }) => {
+    const response = await page.goto('/');
+    expect(response?.headers()['cache-control']).not.toContain('immutable');
+    const stylesheet = await page.locator('link[rel="stylesheet"][href^="/_astro/"]').first().getAttribute('href');
+    const asset = await request.get(stylesheet!);
+    expect(asset.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+});
+
+test('internal navigation links reach pages without a redirect', async ({ page, request }) => {
+    await page.goto('/this-route-does-not-exist/');
+    const hrefs = await page.locator('header nav a, main a[href^="/"]').evaluateAll(
+        (links) => links.map((link) => link.getAttribute('href')!),
+    );
+    for (const href of new Set(hrefs)) {
+        const response = await request.get(href, { maxRedirects: 0 });
+        expect(response.status(), href).toBe(200);
+    }
+});
