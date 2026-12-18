@@ -1,25 +1,23 @@
 ---
 layout: ../layouts/Layout.astro
 title: "About · Caleb Sponheim"
-description: "Caleb Sponheim is the AI Lead at NN/G. His work spans AI evaluation, interaction design, and teaching, with a background in computational neuroscience."
+description: "Caleb Sponheim is the AI Lead at NN/G. His work spans AI experiences, interaction design, and teaching, with a background in computational neuroscience."
 variant: prose
 ---
 
-# About
+# Hi, I'm Caleb.
 
-Hi, I'm Caleb.
-
-I'm the AI Lead at [NN/G](https://www.nngroup.com/people/caleb-sponheim/), where my appointment as Principal Experience Specialist takes effect in January 2027. I study AI to understand how best to use it, and how best to design high quality AI experiences.
+I'm currently a Principal Experience Specialist and AI Lead at [NN/G](https://www.nngroup.com/people/caleb-sponheim/). I conduct research and build educational content on how best to utilize AI,  and how to design user-friendly AI experiences.
 
 ## AI work
 
-I lead AI initiatives at NN/G, which entails teaching NN/G's flagship AI courses like [Designing AI Experiences](https://www.nngroup.com/courses/designing-ai-experiences/) and running our institutional AI agent and automation platform, Lemon.
+I lead AI initiatives at NN/G, which entails teaching NN/G's flagship AI courses like [Designing AI Experiences](https://www.nngroup.com/courses/designing-ai-experiences/), alongside running our institutional AI agent and automation platform, Lemon.
 
 I am in charge of internal AI education, enablement, and deployment at NN/G.
 
-I also give talks, create self-paced courses, write articles, and publish videos on myriad topics through NN/G.
+I also give conference talks, create self-paced courses, write articles, and publish videos on myriad topics.
 
-## Before NN/G
+## Pre-NN/G
 
 I have a PhD in computational neuroscience from the University of Chicago. My [research](/projects/neuroscience-research/) involved brain–machine interfaces, neural recordings, and how brain activity relates to movement. I spent a lot of time working with uncertain evidence and explaining findings to people with very different expertise.
 
@@ -27,7 +25,7 @@ I'm also a theater kid and an IT nerd. I've rigged lighting, built [interactive 
 
 ## What matters to me
 
-I use AI every day, and I care about its labor, environmental, and societal implications. Anyone using a AI should be able to understand its limits, question an answer, and retain control over consequential decisions.
+I use AI every day, while caring deeply about its labor, environmental, and societal implications. Anyone using AI systems should be able to understand the technology's limits, map its connections to political power, and retain agency when using it.
 
 I also care about the infrastructure behind these tools. Data centers should run on clean energy, and the people who live around them should have a say in what gets built.
 
