@@ -23,12 +23,12 @@ const themeChoices = [
             <Navigation />
             <fieldset class="theme-picker" aria-label="Color theme" data-theme-picker hidden>
                 {themeChoices.map(({ value, label, glyph }) => (
-                    <label>
+                    <label title={label}>
                         <input class="ds-sr-only" name="site-theme" type="radio" value={value} />
                         <svg aria-hidden="true" viewBox="-0.5 -0.5 12 12" shape-rendering="crispEdges">
                             <path fill="currentColor" d={glyph} />
                         </svg>
-                        {label}
+                        <span class="ds-sr-only">{label}</span>
                     </label>
                 ))}
             </fieldset>
@@ -60,21 +60,25 @@ const themeChoices = [
         border: 0;
     }
 
-    /* The system's ThemeToggle with labels: separate outlined toggles a
-       spacing step apart, and the chosen one inverted (full reads as on). */
-    .theme-picker:not([hidden]) { display: inline-flex; flex-wrap: wrap; gap: var(--ds-spacing-1); }
+    /* The system's ThemeToggle with icons (its header form): one outlined
+       segment of square toggles, the chosen one inverted (full reads as on).
+       The words stay as each radio's name for assistive tech and as a hover
+       title. Squares are the system's compact control size (32px, its default
+       for this toggle): a secondary setting, still above WCAG 2.2's 24px
+       target minimum, so it sits lighter than the 44px navigation links. */
+    .theme-picker:not([hidden]) {
+        display: inline-flex;
+        border: 1px solid var(--ds-color-border-strong);
+    }
 
     .theme-picker label {
         display: inline-flex;
         align-items: center;
-        gap: var(--ds-spacing-2);
-        min-block-size: var(--ds-size-control-touch);
-        padding-inline: var(--ds-spacing-2);
+        justify-content: center;
+        inline-size: var(--ds-size-control-sm);
+        block-size: var(--ds-size-control-sm);
         color: var(--ds-color-text-primary);
         background: var(--ds-color-surface-default);
-        border: 1px solid var(--ds-color-border-strong);
-        font-size: var(--ds-font-size-sm);
-        white-space: nowrap;
         cursor: pointer;
     }
 
@@ -83,7 +87,6 @@ const themeChoices = [
     .theme-picker label:has(:checked) {
         color: var(--ds-color-text-on-accent);
         background: var(--ds-color-accent-primary);
-        border-color: var(--ds-color-accent-primary);
     }
 
     .theme-picker label:has(:checked):is(:hover, :active) { background: var(--ds-color-accent-hover); }
@@ -91,8 +94,10 @@ const themeChoices = [
     .theme-picker label:has(:focus-visible) {
         outline: 2px solid var(--ds-color-focus-ring);
         outline-offset: 2px;
+        position: relative;
+        z-index: 1;
     }
 
-    /* The system's small icon: 16px beside text-sm. */
+    /* The system's small icon: 16px, one icon pixel per font pixel. */
     .theme-picker svg { flex: none; inline-size: 1rem; block-size: 1rem; }
 </style>
