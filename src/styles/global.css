@@ -2,17 +2,6 @@
    the design system's semantic tokens directly; keep it that way so a fresh
    export restyles the whole site. */
 
-/* The design system's app stylesheet renders Departure Mono this way, but the
-   editorial export leaves it out. A bitmap face has one weight: without this,
-   browsers fake bold and italic wherever an element asks for them (table
-   headers, <b> outside prose). Smoothing stays on, as upstream explains:
-   a font pixel is 4/3px, so unsmoothed strokes double unevenly at 1x and 2x. */
-.ds-site {
-    font-synthesis: none;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
 .reading-page > header { margin-block-end: var(--ds-spacing-8); }
 .reading-page .ds-media { margin-block-start: var(--ds-spacing-6); max-inline-size: min(100%, var(--ds-size-container-prose)); }
 

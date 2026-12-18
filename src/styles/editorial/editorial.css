@@ -11,6 +11,12 @@
   color: var(--ds-color-text-primary);
   font: var(--ds-font-size-base)/var(--ds-font-leading-normal) var(--ds-font-family-mono);
   overflow-wrap: anywhere;
+  /* Rendered as globals.css renders it for apps: a bitmap face has one weight, so no faux bold or
+     italic wherever an element asks for them (table headers, <b> outside prose). Smoothing stays on:
+     a font pixel is 4/3px, so unsmoothed strokes double unevenly at 1x and 2x. */
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .ds-site *, .ds-site *::before, .ds-site *::after { box-sizing: border-box; }
