@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Local editor · Caleb Sponheim</title>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/tokens.css">
+    <link rel="stylesheet" href="/editorial.css">
+    <link rel="stylesheet" href="/global.css">
+    <link rel="stylesheet" href="/view.css">
+    <link rel="stylesheet" href="/editor.css">
+    <script type="module" src="/client.js"></script>
+</head>
+<body class="ds-site">
+    <header>
+        <span class="brand">Local editor</span>
+        <div class="select documents"><select id="files" aria-label="Document"></select></div>
+        <button id="new">+ New post</button>
+        <span id="status" class="ds-meta" role="status"></span>
+        <button id="save" title="Save locally (⌘/Ctrl S)" disabled>Save</button>
+    </header>
+    <main>
+        <section aria-label="Editor">
+            <div class="bar">
+                <button id="rich" aria-pressed="true">Write</button>
+                <button id="raw" aria-pressed="false">Markdown</button>
+                <button id="toggle" aria-controls="tools">Hide formatting</button>
+                <span id="count" class="ds-meta"></span>
+            </div>
+            <div id="tools" role="group" aria-label="Formatting"></div>
+            <div class="scroll" id="writing">
+                <div class="sheet">
+                    <textarea rows="2" id="title" aria-label="Title" placeholder="Untitled post"></textarea>
+                    <label id="filename" hidden>Filename <input id="slug" placeholder="my-first-post">.md</label>
+                    <div id="before"></div>
+                    <div id="editor" class="reading-page reading-body"></div>
+                    <textarea hidden id="source" aria-label="Markdown source"></textarea>
+                    <div id="after"></div>
+                    <details hidden><summary>Page details</summary><div id="details"></div></details>
+                </div>
+            </div>
+        </section>
+        <section aria-label="Live preview">
+            <div class="bar">
+                <span class="brand">Live preview</span>
+                <div class="select"><select id="theme" aria-label="Theme">
+                    <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+                </select></div>
+            </div>
+            <div class="scroll" id="reading">
+                <article class="sheet reading-body">
+                    <h1 class="ds-title"></h1>
+                    <p class="ds-lede"></p>
+                    <img class="ds-media" hidden alt="">
+                    <div class="ds-prose" id="preview"></div>
+                    <div id="contact" hidden>
+                        <p><u data-key="resumeLabel"></u> · <u data-key="emailLabel"></u></p>
+                        <h2 data-key="contact"></h2>
+                        <p data-key="availability"></p>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

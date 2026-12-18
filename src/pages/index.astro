@@ -12,26 +12,26 @@ import * as homepageCopy from "../copy/home.md";
 const RESUME_URL = "/resume/caleb-sponheim-resume.pdf";
 const EMAIL = "caleb.sponheim@gmail.com";
 
-const { availability } = homepageCopy.frontmatter;
+const copy = homepageCopy.frontmatter;
 ---
 
 <Layout
-    title="Caleb Sponheim | AI Research, Experiments, and Teaching"
-    description="Caleb Sponheim leads AI work at Nielsen Norman Group, where he teaches people to design products that use AI and tests AI tools on everyday tasks."
+    title={copy.pageTitle}
+    description={copy.description}
 >
     <div class="home">
-        <h1 class="ds-title"><a id="name-replay">Caleb Sponheim, PhD</a></h1>
-        <button class="flow" type="button" aria-label="Flow field" disabled>
+        <h1 class="ds-title"><a id="name-replay" data-replay={copy.replayLabel}>{copy.title}</a></h1>
+        <button class="flow" type="button" aria-label={copy.flowLabel} disabled>
             <PixelVisual kind="flow" />
         </button>
         <div class="intro ds-prose">
-            <p class="ds-lede">I lead AI initiatives at <a href="https://www.nngroup.com/people/caleb-sponheim/">Nielsen Norman Group</a>.</p>
+            <p class="ds-lede">{copy.intro} <a href="https://www.nngroup.com/people/caleb-sponheim/">{copy.organization}</a>{copy.ending}</p>
             <homepageCopy.Content />
         </div>
 
         <div class="actions">
-            <a href={RESUME_URL}>View résumé (PDF)</a>
-            <a href={`mailto:${EMAIL}`}>Email Caleb</a>
+            <a href={RESUME_URL}>{copy.resumeLabel}</a>
+            <a href={`mailto:${EMAIL}`}>{copy.emailLabel}</a>
         </div>
 
         <div class="portrait">
@@ -39,7 +39,7 @@ const { availability } = homepageCopy.frontmatter;
                 <Image
                     src={portrait}
                     loading="lazy"
-                    alt="Portrait of Caleb Sponheim"
+                    alt={copy.portraitAlt}
                     widths={[320, 480, 800]}
                     sizes="(min-width: 72rem) 404px, 35vw"
                 />
@@ -56,8 +56,8 @@ const { availability } = homepageCopy.frontmatter;
         </div>
 
         <section class="contact" aria-labelledby="get-in-touch">
-            <h2 id="get-in-touch">Get in touch</h2>
-            {availability && <p class="ds-lede">{availability}</p>}
+            <h2 id="get-in-touch">{copy.contact}</h2>
+            {copy.availability && <p class="ds-lede">{copy.availability}</p>}
         </section>
     </div>
 </Layout>
@@ -69,7 +69,7 @@ const { availability } = homepageCopy.frontmatter;
     function syncReplay() {
         if (compact.matches) {
             name.setAttribute("href", "/?intro=replay");
-            name.title = "Replay introduction";
+            name.title = name.dataset.replay ?? "";
         } else {
             name.removeAttribute("href");
             name.removeAttribute("title");
