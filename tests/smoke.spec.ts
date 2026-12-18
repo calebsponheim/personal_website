@@ -175,22 +175,25 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('labeled theme choices follow the system and persist after selection', async ({ page }) => {
+test('theme choices start on System, persist a choice, and can return to System', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
+  const system = page.getByRole('radio', { name: 'System' });
   const light = page.getByRole('radio', { name: 'Light' });
   const dark = page.getByRole('radio', { name: 'Dark' });
   const root = page.locator('html');
-  await expect(light).toBeChecked();
 
+  // System follows the device until the reader picks a theme.
+  await expect(system).toBeChecked();
+  await expect(root).not.toHaveAttribute('data-theme', /.+/);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(dark).toBeChecked();
   await expect(root).toHaveCSS('color-scheme', 'dark');
 
-  await dark.focus();
-  await dark.press('ArrowLeft');
+  await system.focus();
+  await system.press('ArrowRight');
   await expect(light).toBeChecked();
   await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(root).toHaveCSS('color-scheme', 'light');
 
   await page.goto('/projects/');
   await expect(light).toBeChecked();
@@ -198,6 +201,19 @@ test('labeled theme choices follow the system and persist after selection', asyn
   await page.reload();
   await expect(dark).toBeChecked();
   await expect(root).toHaveAttribute('data-theme', 'dark');
+
+  // Choosing System again forgets the saved theme.
+  await system.locator('..').click();
+  await page.reload();
+  await expect(system).toBeChecked();
+  await expect(root).not.toHaveAttribute('data-theme', /.+/);
+});
+
+test('bitmap type never gets faux bold or italic', async ({ page }) => {
+  await page.goto('/projects/lemon/');
+  const strong = page.locator('.ds-prose strong').first();
+  await expect(strong).toHaveCSS('font-weight', '400');
+  await expect(page.locator('body')).toHaveCSS('font-synthesis', 'none');
 });
 
 test('artwork videos are reachable through explicit watch links', async ({ page }) => {

@@ -8,7 +8,7 @@ import Layout from "../layouts/Layout.astro";
 >
     <div class="not-found">
         <h1 class="ds-title">That page doesn't exist.</h1>
-        <p>Try one of these pages.</p>
+        <p class="ds-lede">Try one of these pages.</p>
         <ul>
             <li><a href="/">Home</a></li>
             <li><a href="/projects">Browse projects</a></li>
@@ -19,17 +19,11 @@ import Layout from "../layouts/Layout.astro";
 </Layout>
 
 <style>
-    .not-found {
-        max-width: 32rem;
-    }
-
-    h1 {
-        margin: 0 0 1rem;
-    }
+    .not-found > p { margin: 0; }
 
     ul {
-        margin: 1rem 0 0;
-        padding-left: 1.25rem;
+        margin: var(--ds-spacing-2) 0 0;
+        padding-inline-start: var(--ds-spacing-6);
     }
 
     li a { display: inline-flex; align-items: center; min-block-size: var(--ds-size-control-touch); }

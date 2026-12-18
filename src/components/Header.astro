@@ -1,6 +1,16 @@
 ---
 import Navigation from "./Navigation.astro";
 import Logo from "./Logo.astro";
+
+// The design system's ThemeToggle choices, in its order: System follows the
+// device, Light is e-ink, Dark is amber. The glyphs are the system's own
+// `display`, `sun` and `moon` icons (11×11 pixels centered in a 12-unit box),
+// so one icon pixel lands on one font pixel.
+const themeChoices = [
+    { value: "system", label: "System", glyph: "M1 1h9v1h-9zM1 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM1 6h9v1h-9zM5 7h1v1h-1zM5 8h1v1h-1zM3 9h5v1h-5z" },
+    { value: "light", label: "Light", glyph: "M5 1h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM4 3h3v1h-3zM3 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM7 6h1v1h-1zM4 7h3v1h-3zM2 8h1v1h-1zM8 8h1v1h-1zM5 9h1v1h-1z" },
+    { value: "dark", label: "Dark", glyph: "M5 1h4v1h-4zM4 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1zM4 8h1v1h-1zM8 8h1v1h-1zM5 9h4v1h-4z" },
+];
 ---
 
 <header class="ds-header">
@@ -12,20 +22,15 @@ import Logo from "./Logo.astro";
         <div class="header-controls">
             <Navigation />
             <fieldset class="theme-picker" aria-label="Color theme" data-theme-picker hidden>
-                <label>
-                    <input class="ds-sr-only" name="site-theme" type="radio" value="light" />
-                    <svg aria-hidden="true" viewBox="0 0 12 12" shape-rendering="crispEdges">
-                        <path fill="currentColor" d="M5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v2H1zM9 1h2v2H9zM1 9h2v2H1zM9 9h2v2H9zM4 3h4v1h1v4H8v1H4V8H3V4h1z" />
-                    </svg>
-                    Light
-                </label>
-                <label>
-                    <input class="ds-sr-only" name="site-theme" type="radio" value="dark" />
-                    <svg aria-hidden="true" viewBox="0 0 12 12" shape-rendering="crispEdges">
-                        <path fill="currentColor" d="M5 1h2v1H6v2H5v3h1v2h2v1h3v1H8v1H5v-1H3v-1H2V8H1V5h1V3h1V2h2z" />
-                    </svg>
-                    Dark
-                </label>
+                {themeChoices.map(({ value, label, glyph }) => (
+                    <label>
+                        <input class="ds-sr-only" name="site-theme" type="radio" value={value} />
+                        <svg aria-hidden="true" viewBox="-0.5 -0.5 12 12" shape-rendering="crispEdges">
+                            <path fill="currentColor" d={glyph} />
+                        </svg>
+                        {label}
+                    </label>
+                ))}
             </fieldset>
         </div>
     </div>
@@ -35,7 +40,7 @@ import Logo from "./Logo.astro";
     .brand {
         gap: var(--ds-spacing-3);
         text-decoration: none;
-        color: var(--color-text);
+        color: var(--ds-color-text-primary);
     }
 
     .brand:hover { text-decoration: underline; }
@@ -55,32 +60,39 @@ import Logo from "./Logo.astro";
         border: 0;
     }
 
-    .theme-picker:not([hidden]) { display: inline-flex; flex-wrap: wrap; }
+    /* The system's ThemeToggle with labels: separate outlined toggles a
+       spacing step apart, and the chosen one inverted (full reads as on). */
+    .theme-picker:not([hidden]) { display: inline-flex; flex-wrap: wrap; gap: var(--ds-spacing-1); }
 
     .theme-picker label {
         display: inline-flex;
         align-items: center;
-        gap: var(--ds-spacing-1);
+        gap: var(--ds-spacing-2);
         min-block-size: var(--ds-size-control-touch);
         padding-inline: var(--ds-spacing-2);
-        color: var(--ds-color-text-accent);
+        color: var(--ds-color-text-primary);
+        background: var(--ds-color-surface-default);
         border: 1px solid var(--ds-color-border-strong);
+        font-size: var(--ds-font-size-sm);
+        white-space: nowrap;
         cursor: pointer;
     }
 
-    .theme-picker label + label { border-inline-start: 0; }
     .theme-picker label:hover { background: var(--ds-color-surface-hover); }
+    .theme-picker label:active { background: var(--ds-color-surface-pressed); }
     .theme-picker label:has(:checked) {
         color: var(--ds-color-text-on-accent);
         background: var(--ds-color-accent-primary);
-        text-decoration: underline;
-        text-underline-offset: 0.19em;
+        border-color: var(--ds-color-accent-primary);
     }
+
+    .theme-picker label:has(:checked):is(:hover, :active) { background: var(--ds-color-accent-hover); }
 
     .theme-picker label:has(:focus-visible) {
         outline: 2px solid var(--ds-color-focus-ring);
         outline-offset: 2px;
     }
 
-    .theme-picker svg { inline-size: 0.875rem; block-size: 0.875rem; }
+    /* The system's small icon: 16px beside text-sm. */
+    .theme-picker svg { flex: none; inline-size: 1rem; block-size: 1rem; }
 </style>
