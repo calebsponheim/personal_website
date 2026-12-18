@@ -23,7 +23,14 @@
     document.addEventListener("pointerdown", finish, { once: true });
     reduced.addEventListener("change", finish, { once: true });
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
+        if (!root.dataset.intro) return;
+        // A fallback font can wrap the name and shift every line below it.
+        // Bound the wait so slow font requests never stall the intro.
+        await Promise.race([
+            document.fonts.ready,
+            new Promise(resolve => setTimeout(resolve, 200)),
+        ]);
         if (!root.dataset.intro) return;
         const overlay = document.createElement("div");
         overlay.className = "intro-lines";

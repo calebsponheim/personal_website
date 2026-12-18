@@ -4,7 +4,7 @@ import { ogImageOptions } from "../../lib/og-image";
 
 // One auto-generated OG image per blog post, served at /og/{slug}.png.
 // These are PNGs (1200×630, the conventional OG card size) baked at
-// build time, so each post gets the shared ASCII field artwork
+// build time, so each post gets the shared dithered grid artwork
 // with its own headline and publication date.
 
 const posts = await getCollection("blog", ({ data }) => !data.draft);
