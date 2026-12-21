@@ -121,6 +121,16 @@ const copy = homepageCopy.frontmatter;
         .portrait { border-left: var(--rule); }
     }
 
+    /* From here the name fits on one line at its capped display size, so
+       match the portrait's width to that row's height: a square cell, so the
+       face isn't squashed into a letterbox. If a fallback font still wraps
+       the name, the cell only gets taller and crops the sides instead. */
+    @media (35rem <= width < 48rem) {
+        .home {
+            --portrait-size: calc(var(--ds-font-size-editorial-display) * var(--ds-font-leading-tight) + 2 * var(--inset));
+        }
+    }
+
     .portrait {
         grid-area: portrait;
         position: relative;
