@@ -101,8 +101,8 @@ const copy = homepageCopy.frontmatter;
 
     @media (width < 48rem) {
         /* A small portrait cell beside the name. Its height follows the
-           name's row (which wraps with the type), but never drops below a
-           square, so the photo always reads as a face rather than a strip. */
+           name's row: taller when the name wraps on phones, one line tall
+           on tablets. Cropping from the top keeps the face in frame. */
         .home {
             --portrait-size: clamp(5.5rem, 26vw, 9rem);
             grid-template-columns: minmax(0, 1fr) var(--portrait-size);
@@ -118,10 +118,7 @@ const copy = homepageCopy.frontmatter;
         .intro { grid-area: intro; }
         .actions { grid-area: actions; }
         .contact { grid-area: contact; }
-        .portrait {
-            min-block-size: var(--portrait-size);
-            border-left: var(--rule);
-        }
+        .portrait { border-left: var(--rule); }
     }
 
     .portrait {
