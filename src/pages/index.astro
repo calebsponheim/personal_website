@@ -34,9 +34,9 @@ const copy = homepageCopy.frontmatter;
             <a href={`mailto:${EMAIL}`}>{copy.emailLabel}</a>
         </div>
 
-        {/* Above the fold on desktop, so load it eagerly. Below 48rem the
-            portrait is hidden; the 1px size makes those screens fetch only
-            the smallest candidate instead of the full image. */}
+        {/* Above the fold at every width, so load it eagerly. Below 48rem it
+            shrinks to a small cell beside the name, so those screens only
+            need the smallest candidate. */}
         <div class="portrait">
             <div class="portrait-render">
                 <Image
@@ -44,7 +44,7 @@ const copy = homepageCopy.frontmatter;
                     loading="eager"
                     alt={copy.portraitAlt}
                     widths={[320, 480, 800]}
-                    sizes="(min-width: 72rem) 404px, (min-width: 48rem) 35vw, 1px"
+                    sizes="(min-width: 72rem) 404px, (min-width: 48rem) 35vw, 9rem"
                 />
                 <svg class="dither" aria-hidden="true" shape-rendering="crispEdges">
                     <pattern id="threshold" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -97,7 +97,52 @@ const copy = homepageCopy.frontmatter;
     }
 
     .intro, .actions a, .contact { border-top: var(--rule); }
-    .portrait, .dither { display: none; }
+    .dither { display: none; }
+
+    @media (width < 48rem) {
+        /* A small portrait cell beside the name. Its height follows the
+           name's row: taller when the name wraps on phones, one line tall
+           on tablets. Cropping from the top keeps the face in frame. */
+        .home {
+            --portrait-size: clamp(5.5rem, 26vw, 9rem);
+            grid-template-columns: minmax(0, 1fr) var(--portrait-size);
+            grid-template-areas:
+                "title portrait"
+                "flow flow"
+                "intro intro"
+                "actions actions"
+                "contact contact";
+        }
+        .home h1 { grid-area: title; }
+        .flow { grid-area: flow; }
+        .intro { grid-area: intro; }
+        .actions { grid-area: actions; }
+        .contact { grid-area: contact; }
+        .portrait { border-left: var(--rule); }
+    }
+
+    /* From here the name fits on one line at its capped display size, so
+       match the portrait's width to that row's height: a square cell, so the
+       face isn't squashed into a letterbox. If a fallback font still wraps
+       the name, the cell only gets taller and crops the sides instead. */
+    @media (35rem <= width < 48rem) {
+        .home {
+            --portrait-size: calc(var(--ds-font-size-editorial-display) * var(--ds-font-leading-tight) + 2 * var(--inset));
+        }
+    }
+
+    .portrait {
+        grid-area: portrait;
+        position: relative;
+    }
+    .portrait-render, .portrait img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+    }
 
     .flow {
         position: relative;
@@ -160,19 +205,6 @@ const copy = homepageCopy.frontmatter;
         .actions { grid-area: actions; }
         .contact { grid-area: contact; }
 
-        .portrait {
-            display: block;
-            grid-area: portrait;
-            position: relative;
-        }
-        .portrait-render, .portrait img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center top;
-        }
     }
 </style>
 
