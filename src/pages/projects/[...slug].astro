@@ -48,6 +48,13 @@ const { Content } = await render(project);
                         <p class="project-meta ds-meta">{project.data.dateLabel}</p>
                     )
                 }
+                {
+                    project.data.builtWith && (
+                        <p class="project-meta ds-meta">
+                            Built with {new Intl.ListFormat("en-US").format(project.data.builtWith)}
+                        </p>
+                    )
+                }
             </div>
             {
                 project.data.heroImage && (

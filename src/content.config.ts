@@ -59,6 +59,8 @@ const projects = defineCollection({
             // free text so values like "Ongoing", "2018–2024", or
             // "June 2026" all work without fighting a Date object.
             dateLabel: z.string().optional(),
+            // Tools worth naming, shown as a "Built with" line on the sub-page.
+            builtWith: z.array(z.string()).optional(),
             // Machine-readable sort keys. Kept separate from `dateLabel`
             // precisely because that field is prose ("Ongoing", "2026–present")
             // and can't be sorted — the /projects sort control needs numbers.
