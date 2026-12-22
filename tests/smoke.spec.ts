@@ -310,24 +310,21 @@ test('long-form prose uses Newsreader with real bold emphasis', async ({ page })
     expect(await page.evaluate(async () => (await document.fonts.load('650 20px Newsreader')).length)).toBeGreaterThan(0);
 });
 
-test('mobile intro pairs the flow field with the portrait beneath the name and closes the footer', async ({ page }) => {
+test('mobile intro draws a full-width flow strip beneath the name and portrait and closes the footer', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
     await expect(page.locator('.intro-lines')).toHaveCount(0);
-    const lines = await page.locator('main h1').evaluate(title => {
-        const range = document.createRange();
-        range.selectNodeContents(title);
-        return range.getClientRects().length;
-    });
-    expect(lines).toBe(1);
+    // The name shares its row with a small portrait cell; the strip spans both.
     const heading = await page.locator('main h1').boundingBox();
-    const strip = await page.locator('.flow').boundingBox();
-    expect(strip!.y).toBeCloseTo(heading!.y + heading!.height, 0);
     const portrait = await page.locator('.portrait').boundingBox();
-    expect(portrait!.y).toBeCloseTo(strip!.y, 0);
-    expect(strip!.width + portrait!.width).toBeCloseTo(heading!.width, 0);
+    const home = await page.locator('.home').boundingBox();
+    const strip = await page.locator('.flow').boundingBox();
+    expect(portrait!.x).toBeCloseTo(heading!.x + heading!.width, 0);
+    expect(portrait!.height).toBeCloseTo(heading!.height, 0);
+    expect(strip!.y).toBeCloseTo(heading!.y + heading!.height, 0);
+    expect(strip!.width).toBe(home!.width);
     await expect(page.locator('body')).toHaveCSS('border-bottom-width', '1px');
     await expect(page.locator('.flow')).toBeEnabled();
     await page.reload();

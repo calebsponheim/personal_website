@@ -33,7 +33,9 @@ const copy = homepageCopy.frontmatter;
             <a href="/projects/">{copy.workLabel}</a>
         </div>
 
-        {/* Above the fold at every width, so load it eagerly. */}
+        {/* Above the fold at every width, so load it eagerly. Below 48rem it
+            shrinks to a small cell beside the name, so those screens only
+            need the smallest candidate. */}
         <div class="portrait">
             <div class="portrait-render">
                 <Image
@@ -41,7 +43,7 @@ const copy = homepageCopy.frontmatter;
                     loading="eager"
                     alt={copy.portraitAlt}
                     widths={[320, 480, 800]}
-                    sizes="(min-width: 72rem) 404px, (min-width: 48rem) 35vw, 50vw"
+                    sizes="(min-width: 72rem) 404px, (min-width: 48rem) 35vw, 9rem"
                 />
                 <svg class="dither" aria-hidden="true" shape-rendering="crispEdges">
                     <pattern id="threshold" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -65,20 +67,8 @@ const copy = homepageCopy.frontmatter;
 <style>
     .home {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-areas:
-            "title title"
-            "flow portrait"
-            "intro intro"
-            "actions actions"
-            "contact contact";
+        grid-template-columns: minmax(0, 1fr);
     }
-    .home h1 { grid-area: title; }
-    .intro { grid-area: intro; }
-    .flow { grid-area: flow; }
-    .actions { grid-area: actions; }
-    .portrait { grid-area: portrait; }
-    .contact { grid-area: contact; }
 
     .home > :is(h1, .intro, .contact) {
         padding: var(--inset);
@@ -89,11 +79,41 @@ const copy = homepageCopy.frontmatter;
     .intro, .actions a, .contact { border-top: var(--rule); }
     .dither { display: none; }
 
+    @media (width < 48rem) {
+        /* A small portrait cell beside the name. Its height follows the
+           name's row: taller when the name wraps on phones, one line tall
+           on tablets. Cropping from the top keeps the face in frame. */
+        .home {
+            --portrait-size: clamp(5.5rem, 26vw, 9rem);
+            grid-template-columns: minmax(0, 1fr) var(--portrait-size);
+            grid-template-areas:
+                "title portrait"
+                "flow flow"
+                "intro intro"
+                "actions actions"
+                "contact contact";
+        }
+        .home h1 { grid-area: title; }
+        .flow { grid-area: flow; }
+        .intro { grid-area: intro; }
+        .actions { grid-area: actions; }
+        .contact { grid-area: contact; }
+        .portrait { border-left: var(--rule); }
+    }
+
+    /* From here the name fits on one line at its capped display size, so
+       match the portrait's width to that row's height: a square cell, so the
+       face isn't squashed into a letterbox. If a fallback font still wraps
+       the name, the cell only gets taller and crops the sides instead. */
+    @media (35rem <= width < 48rem) {
+        .home {
+            --portrait-size: calc(var(--ds-font-size-editorial-display) * var(--ds-font-leading-tight) + 2 * var(--inset));
+        }
+    }
+
     .portrait {
+        grid-area: portrait;
         position: relative;
-        aspect-ratio: 1;
-        border-top: var(--rule);
-        border-left: var(--rule);
     }
     .portrait-render, .portrait img {
         position: absolute;
@@ -107,6 +127,7 @@ const copy = homepageCopy.frontmatter;
     .flow {
         position: relative;
         display: block;
+        height: clamp(4rem, 20vw, 6rem);
         border: 0;
         border-top: var(--rule);
         padding: 0;
@@ -157,8 +178,13 @@ const copy = homepageCopy.frontmatter;
             grid-template-rows: auto repeat(2, minmax(min(11.5vw, 9rem), 1fr)) auto;
         }
 
-        .flow, .actions, .contact { border-left: var(--rule); }
-        .portrait { aspect-ratio: auto; border-top: 0; }
+        .home h1 { grid-area: title; }
+        .intro { grid-area: intro; }
+        .flow, .actions, .portrait, .contact { border-left: var(--rule); }
+        .flow { grid-area: flow; height: auto; }
+        .actions { grid-area: actions; }
+        .contact { grid-area: contact; }
+
     }
 </style>
 
