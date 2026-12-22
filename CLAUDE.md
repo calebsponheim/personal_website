@@ -114,7 +114,7 @@ To refresh the snapshot, run `npm run export:editorial -- /absolute/path/to/pers
 ## Gotchas
 
 - Internal links end in `/` (`/about/`, not `/about`). Pages build to directories, and Cloudflare redirects a slashless URL before serving it.
-- `public/_headers` caches `/_astro/*` for a year as `immutable`. That is safe only because Astro fingerprints those file names; don't put unhashed files there.
+- `public/_headers` caches `/_astro/*` for a year as `immutable`. That is safe only because Astro fingerprints those file names; don't put unhashed files there. The rule also matches missing files, so `src/worker.js` marks every error response `no-store`.
 
 - `Astro.site` is only set in builds where `site:` is configured (it is — `calebsponheim.com`). `Layout.astro` falls back gracefully but anything that builds absolute URLs needs to handle the dev case.
 - `dist/` and `.astro/` are build artifacts. Don't edit them; don't read them as source of truth.
