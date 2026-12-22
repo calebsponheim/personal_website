@@ -13,6 +13,7 @@ test('important public routes respond successfully', async ({ page }) => {
     '/projects/',
     '/speaking/',
     '/projects/prove/',
+    '/projects/design-system/',
     '/blog/',
     '/blog/i-built-my-companys-institutional-ai-agent/',
     '/rss.xml',
@@ -120,11 +121,29 @@ test('the projects sort control reorders by date and is linkable', async ({ page
   // Newest-first ranks ongoing work above anything already finished.
   await control.selectOption('newest');
   await expect(titles.first()).toHaveText(/Lemon/);
-  await expect(titles.nth(4)).toHaveText(/Neuroscience Research/);
+  await expect(titles.nth(5)).toHaveText(/Neuroscience Research/);
 
   // Returning to relevance clears the param rather than leaving ?sort=relevance.
   await control.selectOption('relevance');
   await expect(page).toHaveURL(/\/projects\/$/);
+});
+
+test('the design system contact sheet goes live and its controls drive the visuals', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/projects/design-system/');
+
+  const sheet = page.locator('[data-contact-sheet]');
+  await sheet.scrollIntoViewIfNeeded();
+  // The still is inert until the live components take over.
+  await expect(sheet.locator('[inert]')).toHaveCount(0);
+
+  const drawing = () => sheet.locator('section', { hasText: 'RatioGrid' }).last().locator('svg').last().innerHTML();
+  await expect.poll(drawing).not.toBe('');
+  const before = await drawing();
+  await sheet.getByRole('slider', { name: 'Level', exact: true }).press('Home');
+  await expect.poll(drawing).not.toBe(before);
+  expect(errors).toEqual([]);
 });
 
 test('a chosen sort survives a fresh page load', async ({ page }) => {
