@@ -14,8 +14,8 @@ replayLabel: Replay intro
 availability: "I'm always happy to chat about AI, climate change, or human factors topics. I'm also available for talks and workshops (see Speaking). You can reach me at caleb.sponheim [at] gmail.com"
 ---
 
-I help NN/G train tech workers. I teach AI courses, conduct research on AI capabilities, and write/speak about AI topics publicly.
+I help NN/G train tech workers. I teach AI courses, conduct research on AI capabilities, and write/speak about AI topics.
 
-I built and manage NN/G's institutional AI agent and internal automation platform; I also facilitate AI enablement, AI-driven software development, and exploration in the organization.
+I built and manage NN/G's institutional AI agent and internal automation platform; I also facilitate AI enablement, AI-driven software development, and exploration.
 
 Before my UX career, I spent a decade studying how the brain controls movement at places like the University of Chicago, the NIH, NASA, and the VA.
