@@ -11,9 +11,9 @@ draft: false
 
 NN/G has historically been a corporate training event company, not a technology company (even though its product is about technology). Over the 25+ years of its existence, we've maintained a simple product and web presence, until very recently. 
 
-Within that context, it was a relatively bold move for my manager in late 2025 to start bullying me \[good\] into experimenting with AI-driven software development and OpenClaw-style agentic systems. What started as an experiment has slowly (and carefully) evolved into an internal software platform on which dozens of NN/G employees rely daily. 
+Within that context, it was a relatively bold move for my manager in late 2025 to start pushing me to experiment with AI-driven software development and OpenClaw-style agentic systems. What started as an experiment has slowly (and carefully) evolved into an internal software platform on which dozens of NN/G employees rely daily. 
 
-Lemon (no human names, please) is positioned as a representation of NN/G as an institution. Put another way, it is NN/G's operational knowledge made executable: handoffs, connections, communications, approvals, gates, edits, etc. It's also a conversational interface to allow employees to interface with that operational knowledge more easily.
+Lemon (no human names, please) is positioned as a representation of NN/G as an institution. Put another way, it is NN/G's operational knowledge made executable: handoffs, connections, communications, approvals, gates, edits, etc. It's also a conversational way for employees to use that operational knowledge.
 
 I designed and built Lemon using AI-assisted programming, and I maintain it. I work with my colleagues throughout NN/G to field feature requests, requirements, approvals, and safeguards depending on their needs. 
 
