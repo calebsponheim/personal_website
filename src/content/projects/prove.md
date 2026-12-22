@@ -23,7 +23,7 @@ A user evaluates a tool across five areas:
 * **Problem alignment:** Define the task and what a useful result looks like.
 * **Risk:** Confirm they can use the tool responsibly with the data and work involved.
 * **Output quality:** Compare the tool's output with their own work and the standard the task requires.
-* **Velocity:** Does it save them time compared to their previous workflow?
+* **Velocity:** Check whether it saves them time compared to their previous workflow.
 * **Experience:** Weigh the less tangible user friction that recurs every time they use the tool.
 
 ## Example
