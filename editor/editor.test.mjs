@@ -158,6 +158,11 @@ test("local editor previews and saves to a disposable copy", { timeout: 30000 },
     await page.locator("#save").click();
     await expect(page.locator("#status")).toHaveText("Draft on disk");
     assert.equal(readFileSync(file, "utf8"), raw.replace("Test post", '"Revised title"'));
+    // Pausing after a space must not leave a saved document marked unsaved.
+    await page.locator("#source").fill("**Hello** again ");
+    await page.locator("#save").click();
+    await expect(page.locator("#status")).toHaveText("Draft on disk");
+    assert.match(readFileSync(file, "utf8"), /\*\*Hello\*\* again/);
     writeFileSync(file, raw);
     await page.locator("#source").fill("New edits");
     await page.locator("#save").click();

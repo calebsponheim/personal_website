@@ -89,7 +89,8 @@ function preview(follow = false) {
 }
 
 function update(follow = false) {
-    dirty = !current.revision || source.value !== current.body || title.value !== (current.meta.title ?? "Home");
+    // The server trims the body it returns, so a trailing space is not an unsaved edit.
+    dirty = !current.revision || source.value.trimEnd() !== current.body || title.value !== (current.meta.title ?? "Home");
     dirty ||= [...fields].some(([key, control]) => control.value !== (current.meta[key] ?? ""));
     save.disabled = !dirty || saving;
     status.textContent = saving ? "Saving…" : dirty ? "Unsaved edits" : current.meta.draft ? "Draft on disk" : "On disk";

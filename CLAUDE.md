@@ -9,6 +9,7 @@ npm run dev          # Dev server on http://localhost:4321
 npm run check        # Astro / TypeScript diagnostics
 npm run build        # Static build to ./dist/
 npm run preview      # Serve ./dist/ locally
+npm run build:sheet  # Rebuild the design-system contact sheet (see "Design system contact sheet")
 npm run test:e2e     # Built site under local Cloudflare runtime; build first
 npm run test:e2e:dev # Optional tests against Astro dev
 npm run test:e2e:ui  # Playwright UI mode
@@ -68,6 +69,8 @@ tests/smoke.spec.ts        Playwright smoke test
 **The home page stays short.** It is intentionally hero + positioning statement + contact, with one "Recent work" link to `/projects` and no post or project lists — `/blog` and `/projects` own those. A test asserts the absence of those lists, so adding one back means updating it deliberately.
 
 **Navigation.** The logo is the Home link on every page; the bar lists About, Work (`/projects/`), Speaking and Writing (`/blog/`). Below 40rem the header wraps: logo and theme switch on top, the four links below. That keeps the links on one row at 320px, so check that width before adding another. The home page footer carries the "Replay intro" link, hidden under reduced motion.
+
+**Design system contact sheet.** `/projects/design-system/` runs the shared system's real React components. [design-system-sheet/sheet.jsx](design-system-sheet/sheet.jsx) is the source; `npm run build:sheet -- /absolute/path/to/design-system` bundles it into the committed `sheet.js`, `sheet.css` and `sheet.html` in [src/components/design-system/](src/components/design-system/), so the site still builds without that checkout. Don't edit those three by hand. [ContactSheet.astro](src/components/design-system/ContactSheet.astro) puts the sheet in a shadow root, which keeps Tailwind and the site's styles apart while `--ds-*` tokens still inherit. The HTML still shows first, inert, and the live version replaces it as the sheet nears the viewport. Avoid components that open in a portal (Select, Menu, Dialog): they render outside the shadow root, unstyled.
 
 **Article headers.** Posts and projects with a `heroImage` show it small and framed in a cell to the right of the title at every width (`.ds-media` in [global.css](src/styles/global.css)). Reading pages have no table of contents.
 

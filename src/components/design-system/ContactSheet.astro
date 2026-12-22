@@ -1,0 +1,79 @@
+---
+// The live contact sheet on /projects/design-system/. The three sheet files are
+// generated: see design-system-sheet/build.mjs. A shadow root keeps the system's
+// Tailwind styles and this site's styles apart; the --ds-* tokens still inherit
+// through it, so the sheet follows the page's theme.
+import { Image } from "astro:assets";
+import todayDark from "../../content/projects/design-system/today-dark.webp";
+import todayLight from "../../content/projects/design-system/today-light.webp";
+import workoutDark from "../../content/projects/design-system/workout-dark.webp";
+import workoutLight from "../../content/projects/design-system/workout-light.webp";
+import still from "./sheet.html?raw";
+import styles from "./sheet.css?raw";
+
+// Both apps shown with their made-up test data.
+const screens = [
+    { src: todayDark, app: "Today", alt: "Today, a daily dashboard, in amber on black: an agent's question, a calendar, and tasks." },
+    { src: workoutLight, app: "Workout", alt: "Workout's progress screen in dark ink on grey: weekly mileage and a grid of sessions." },
+    { src: todayLight, app: "Today", alt: "The same Today dashboard in dark ink on grey." },
+    { src: workoutDark, app: "Workout", alt: "Workout's daily session in amber on black: a checklist of warm-ups and lifts." },
+];
+---
+
+<section class="contact-sheet" aria-label="Design system contact sheet" data-contact-sheet>
+    <Fragment set:html={`<template shadowrootmode="open"><style>${styles}</style><div inert>${still}</div></template>`} />
+</section>
+<section aria-labelledby="in-use">
+    <h2 id="in-use">In use</h2>
+    <ul class="screens" role="list">
+        {screens.map(({ src, app, alt }) => (
+            <li>
+                <Image src={src} alt={alt} widths={[390, 780]} sizes="(min-width: 48rem) 16rem, 45vw" />
+                <p class="ds-meta" aria-hidden="true">{app}</p>
+            </li>
+        ))}
+    </ul>
+</section>
+
+<style>
+    .contact-sheet {
+        border-top: var(--rule);
+        /* The site brightens its light surface; keep the sheet's other surfaces level with it. */
+        --ds-color-surface-subtle: var(--site-surface);
+        --ds-color-surface-raised: var(--site-surface);
+    }
+    h2 {
+        margin: 0;
+        padding: var(--inset);
+        border-block: var(--rule);
+        font-size: var(--ds-font-size-editorial-heading);
+        font-weight: var(--ds-font-weight-regular);
+        line-height: var(--ds-font-leading-tight);
+    }
+    .screens {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--inset);
+        margin: 0;
+        padding: var(--inset);
+        list-style: none;
+    }
+    .screens img { display: block; width: 100%; height: auto; border: var(--rule); }
+    .screens p { margin: var(--ds-spacing-2) 0 0; }
+    @media (min-width: 48rem) { .screens { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
+
+<script>
+    // The still is inert until the live components replace it.
+    for (const host of document.querySelectorAll<HTMLElement>("[data-contact-sheet]")) {
+        new IntersectionObserver(async ([entry], observer) => {
+            if (!entry.isIntersecting) return;
+            observer.disconnect();
+            const container = host.shadowRoot?.lastElementChild;
+            if (!container) return;
+            const { mount } = await import("./sheet.js");
+            mount(container);
+            container.removeAttribute("inert");
+        }, { rootMargin: "400px" }).observe(host);
+    }
+</script>

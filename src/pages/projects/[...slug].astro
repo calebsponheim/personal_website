@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import ContactSheet from "../../components/design-system/ContactSheet.astro";
 import ReadingBody from "../../components/ReadingBody.astro";
 import Layout from "../../layouts/Layout.astro";
 
@@ -47,6 +48,13 @@ const { Content } = await render(project);
                         <p class="project-meta ds-meta">{project.data.dateLabel}</p>
                     )
                 }
+                {
+                    project.data.builtWith && (
+                        <p class="project-meta ds-meta">
+                            Built with {new Intl.ListFormat("en-US").format(project.data.builtWith)}
+                        </p>
+                    )
+                }
             </div>
             {
                 project.data.heroImage && (
@@ -64,6 +72,7 @@ const { Content } = await render(project);
         <ReadingBody>
             <Content />
         </ReadingBody>
+        {project.id === "design-system" && <ContactSheet />}
         <footer class="page-end">
             <p class="back-link">
                 <a class="ds-action" href="/projects/">← Back to all work</a>
