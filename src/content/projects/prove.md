@@ -1,6 +1,6 @@
 ---
 title: "PROVE: Choosing AI Tools for Your Work"
-description: "It's hard to choose the right AI tools. This framework helps anyone figure out if an AI tool is actually saving them time or making their work better."
+description: "It's hard to choose the right AI tools. I made a framework and NN/G course to ease that difficulty."
 order: 10
 dateLabel: "2026"
 startYear: 2026
@@ -8,19 +8,23 @@ endYear: 2026
 draft: false
 ---
 
-An AI tool can perform well in a demo and still be frustrating in everyday work. You might spend more time reviewing outputs than you saved from generating it, or discover that the task depends on context the tool doesn't have.
+I've been teaching about technology and AI since 2023, and in 2025, my learners and attendees started complaining about the deluge of new tools, features, and platforms that were flooding their inboxes. Tech workers felt overwhelmed by the pressure to use AI in their work, despite organizational limitations and unclear return on investment for many of these tools. 
 
-I developed the PROVE framework and [a self-paced NN/G course](https://www.nngroup.com/contents/self-paced-courses/choosing-ai-tools-for-your-work-the-prove-framework) to help practitioners evaluate those tradeoffs. You test a single potential tool against a single work task, so you can explain why you'd keep using it, change how you use it, or set it aside.
+In an attempt to help people systematically evaluate whether a given AI tool is worth adopting, I developed the PROVE framework and [a self-paced NN/G course](https://www.nngroup.com/contents/self-paced-courses/choosing-ai-tools-for-your-work-the-prove-framework) via conversations and real-world testing with practitioners.
+
+I won't pretend that it's particularly groundbreaking, but PROVE's steps help people step back from the intense velocity of AI options, and check whether changing their workflow would save them time or improve their work.
+
+There's a free article and handout below; no need to buy the self-paced course unless you really want to implement it.
 
 ## The framework
 
-You evaluate a tool across five areas:
+A user evaluates a tool across five areas:
 
 * **Problem alignment:** Define the task and what a useful result looks like.
-* **Risk:** Confirm you can use the tool responsibly with the data and work involved.
-* **Output quality:** Compare the tool's output with your own work and the standard the task requires.
-* **Velocity:** Account for the whole process, including review and rework.
-* **Experience:** Weigh the friction that recurs every time you use the tool.
+* **Risk:** Confirm they can use the tool responsibly with the data and work involved.
+* **Output quality:** Compare the tool's output with their own work and the standard the task requires.
+* **Velocity:** Does it save them time compared to their previous workflow?
+* **Experience:** Weigh the less tangible user friction that recurs every time they use the tool.
 
 ## Example
 
