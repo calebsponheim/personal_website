@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import ContactSheet from "../../components/design-system/ContactSheet.astro";
 import ReadingBody from "../../components/ReadingBody.astro";
 import Layout from "../../layouts/Layout.astro";
 
@@ -64,6 +65,7 @@ const { Content } = await render(project);
         <ReadingBody>
             <Content />
         </ReadingBody>
+        {project.id === "design-system" && <ContactSheet />}
         <footer class="page-end">
             <p class="back-link">
                 <a class="ds-action" href="/projects/">← Back to all work</a>
