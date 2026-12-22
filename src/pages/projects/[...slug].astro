@@ -21,7 +21,7 @@ export async function getStaticPaths() {
 type Props = { project: CollectionEntry<"projects"> };
 const { project } = Astro.props;
 
-const { Content, headings } = await render(project);
+const { Content } = await render(project);
 ---
 
 <Layout
@@ -32,7 +32,7 @@ const { Content, headings } = await render(project);
 >
     <article class="reading-page">
         <nav class="project-return" aria-label="Breadcrumb">
-            <a class="ds-action" href="/projects/">← All projects</a>
+            <a class="ds-action" href="/projects/">← All work</a>
         </nav>
         <header class="project-header">
             <div class="reading-intro">
@@ -53,20 +53,20 @@ const { Content, headings } = await render(project);
                     <Image
                         src={project.data.heroImage}
                         alt={project.data.heroImageAlt ?? ""}
-                        widths={[400, 800, 1200, 1600]}
-                        sizes="(min-width: 720px) 720px, 100vw"
+                        widths={[160, 320, 480, 640]}
+                        sizes="(min-width: 48rem) 16rem, 33vw"
                         class="ds-media"
                         loading="eager"
                     />
                 )
             }
         </header>
-        <ReadingBody headings={headings}>
+        <ReadingBody>
             <Content />
         </ReadingBody>
         <footer class="page-end">
             <p class="back-link">
-                <a class="ds-action" href="/projects/">← Back to all projects</a>
+                <a class="ds-action" href="/projects/">← Back to all work</a>
             </p>
         </footer>
     </article>

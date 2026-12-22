@@ -1,0 +1,41 @@
+main.inline { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.inline > section + section, .inline .sheet > :not(details, #filename),
+.grid .sheet, .grid :is(#page, #rich, #raw) { display: none; }
+.inline .sheet { padding-block: 0; }
+.inline .sheet:has(#filename[hidden]):has(details[hidden]) { display: none; }
+.inline .theme { margin-left: auto; }
+.inline #count { margin-left: 0; }
+#layout {
+    margin: var(--inset) auto;
+    width: 94%;
+    max-width: var(--ds-size-container-page);
+    border: var(--rule);
+}
+#layout header { display: block; padding: 0; border: 0; align-items: stretch; gap: 0; }
+#layout .ds-title { font-size: clamp(var(--ds-font-size-editorial-heading), 5.8vw, var(--ds-font-size-editorial-display)); }
+#layout [contenteditable] { cursor: text; overflow-wrap: anywhere; }
+#layout [contenteditable]:hover { outline: var(--rule); }
+#layout [contenteditable]:focus { outline: var(--ds-spacing-0-5) solid var(--ds-color-focus-ring); outline-offset: var(--ds-spacing-0-5); }
+#layout [data-field]:empty::before, #layout [data-field]:has(> br:only-child)::before {
+    content: attr(data-placeholder);
+    color: var(--ds-color-text-muted);
+    font: var(--ds-font-size-base)/var(--ds-font-leading-normal) var(--ds-font-family-mono);
+}
+#layout .ProseMirror { min-height: var(--ds-size-control-touch); }
+#layout .home .ProseMirror { font: inherit; }
+#layout canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#layout .thumbnail button { position: absolute; right: var(--ds-spacing-2); bottom: var(--ds-spacing-2); }
+#layout .ds-content-link:hover { background: inherit; }
+#layout .changed { box-shadow: inset var(--ds-spacing-1) 0 var(--ds-color-accent-primary); }
+#layout .ds-content-title span { display: inline-block; max-width: 100%; }
+#layout .ds-meta { min-height: var(--ds-spacing-6); }
+#layout .reading-page > header:has(.ds-media) { display: grid; }
+@media (max-width: 48rem) {
+    #layout { width: 100%; margin-block: 0; }
+    #layout .thumbnail button { padding-inline: var(--ds-spacing-1); right: 0; bottom: 0; }
+}
+@media (max-width: 48rem) {
+    #projects[aria-pressed="true"] { display: none; }
+    #layout .thumbnail button { max-width: 100%; }
+    .inline .bar { gap: var(--ds-spacing-1); }
+}

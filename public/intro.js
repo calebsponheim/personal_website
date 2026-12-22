@@ -40,7 +40,7 @@
         // its speed to the sweep so adjoining cells meet at the same time.
         const axisMs = 160;
         // Trace the actual boundaries so the drawing follows type size and breakpoints.
-        for (const cell of document.querySelectorAll("body, .ds-header, .brand, .ds-header nav a, .theme-picker, .home > *, .actions a, .ds-footer")) {
+        for (const cell of document.querySelectorAll("body, .ds-header, .brand, .ds-header nav, .ds-header nav a, .theme-picker, .home > *, .actions a, .ds-footer")) {
             const rect = cell.getBoundingClientRect();
             if (!rect.width || !rect.height) continue;
             const style = getComputedStyle(cell);

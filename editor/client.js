@@ -1,4 +1,5 @@
-import { pages } from "./pages.js";
+import { pageLayout, projectGrid, paint } from "./layout.js";
+import { pages, editableFields } from "./pages.js";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { defaultMarkdownParser as parser, defaultMarkdownSerializer as serializer, schema } from "prosemirror-markdown";
@@ -16,9 +17,17 @@ const { nodes, marks } = schema;
 let documents, current, view, dirty, saving, timer, version = 0;
 
 async function request(path, data = {}) {
-    const response = await fetch(path, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
-    });
+    let response;
+    try {
+        response = await fetch(path, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+        });
+    } catch {
+        const recovery = path === "/list"
+            ? "Start npm run edit and reload."
+            : "Keep this tab open. Restart npm run edit if needed, then retry Save.";
+        throw Error("Local editor unreachable. " + recovery);
+    }
     if (!response.ok) throw Error(await response.text());
     return response.json();
 }
@@ -26,8 +35,8 @@ async function request(path, data = {}) {
 const fields = new Map();
 function pageFields(item) {
     fields.clear();
-    const page = pages[item.file];
-    $("details").hidden = !page;
+    const page = editableFields(item.file);
+    $("details").hidden = !page.details;
     $("details").open = false;
     $("#contact").hidden = !page?.after;
     for (const section of ["before", "after", "details"]) {
@@ -53,13 +62,15 @@ function preview(follow = false) {
     if (fields.has("intro")) {
         const org = document.createElement("u");
         org.textContent = fields.get("organization").value;
-        $(".ds-lede").replaceChildren(fields.get("intro").value + " ", org, fields.get("ending").value);
+        $("#reading .ds-lede").replaceChildren(fields.get("intro").value + " ", org, fields.get("ending").value);
         for (const node of document.querySelectorAll("[data-key]")) {
             node.textContent = fields.get(node.dataset.key).value;
         }
     }
-    $(".ds-title").textContent = title.hidden ? "" : title.value;
+    $("#reading .ds-title").textContent = title.hidden ? "" : title.value;
     $("#count").textContent = (source.value.match(/\S+/g)?.length ?? 0) + " words";
+    if (!pages[current.file]) $("#reading .ds-lede").textContent = fields.get("description").value;
+    if (layout.hidden === false) return;
     timer = setTimeout(async () => {
         try {
             const html = await request("/preview", { body: source.value });
@@ -178,10 +189,79 @@ $("#toggle").onclick = () => {
     toolbar(true);
 };
 
+const layout = $("#layout");
+const bar = $("#writing").parentElement.querySelector(".bar");
+const previewBar = $("#reading").parentElement.querySelector(".bar");
+const pending = new Map();
+let grid = false;
+let onPage = true;
+
+function display(inline) {
+    layout.hidden = !inline;
+    $("main").classList.toggle("inline", inline);
+    $("main").classList.toggle("grid", grid);
+    $("#page").setAttribute("aria-pressed", String(inline && !grid));
+    $("#projects").setAttribute("aria-pressed", String(grid));
+    (inline ? bar : previewBar).append($(".theme"));
+    $("#writing").scrollTop = 0;
+}
+
+function showGrid() {
+    if (saving || grid || !discard()) return;
+    if (!current.revision) {
+        documents = documents.filter(item => item.revision);
+        populate();
+    }
+    view?.destroy();
+    view = null;
+    grid = true;
+    pending.clear();
+    clearTimeout(timer);
+    version++;
+    picker.value = "grid";
+    display(true);
+    toolbar(false);
+    $("#count").textContent = "Edit titles, dates and summaries here";
+    projectGrid(documents.filter(item => item.file.startsWith("src/content/projects/")), (file, key, value, row) => {
+        const item = documents.find(doc => doc.file === file);
+        const edits = pending.get(file) ?? {};
+        if (value === (item.meta[key] ?? "")) delete edits[key];
+        else edits[key] = value;
+        if (Object.keys(edits).length) pending.set(file, edits);
+        else pending.delete(file);
+        row.classList.toggle("changed", pending.has(file));
+        gridStatus();
+    }, async item => {
+        if (dirty && confirm("Save all changed projects and open this page?")) await save.onclick();
+        if (!dirty) openDocument(documents.find(doc => doc.file === item.file));
+    });
+    gridStatus();
+}
+
+function gridStatus() {
+    dirty = pending.size > 0;
+    save.disabled = !dirty || saving;
+    save.textContent = dirty ? "Save (" + pending.size + ")" : "Save";
+    status.textContent = dirty ? "Unsaved edits" : "On disk";
+}
+
+async function saveGrid() {
+    for (const [file, changes] of pending) {
+        const item = documents.find(doc => doc.file === file);
+        const { title = item.meta.title, ...fields } = changes;
+        const saved = await request("/save", { file, revision: item.revision, title, body: item.body, fields });
+        documents[documents.indexOf(item)] = saved;
+        pending.delete(file);
+        layout.querySelector(`[data-file="${CSS.escape(file)}"]`)?.classList.remove("changed");
+    }
+}
+
 function mode(rich) {
     view?.destroy();
     view = null;
-    $("#rich").setAttribute("aria-pressed", String(rich));
+    layout.replaceChildren();
+    display(rich && onPage);
+    $("#rich").setAttribute("aria-pressed", String(rich && !onPage));
     $("#raw").setAttribute("aria-pressed", String(!rich));
     toolbar(rich);
     $("#editor").hidden = !rich;
@@ -215,23 +295,26 @@ function mode(rich) {
         },
     });
     buttons.forEach(sync => sync());
+    if (onPage) pageLayout(current, title, fields, view.dom);
 }
 
 function openDocument(item) {
+    grid = false;
+    save.textContent = "Save";
     current = item;
     $("#preview").replaceChildren();
     const { file, meta, body } = item;
     picker.value = file;
     pageFields(item);
     $("base").href = "/" + file.slice(0, file.lastIndexOf("/") + 1);
-    $("article").classList.toggle("reading-page", !!meta.title || !item.revision);
+    $("#reading article").classList.toggle("reading-page", !!meta.title || !item.revision);
     title.hidden = fields.has("title");
     title.value = meta.title ?? "Home";
     slug.value = "";
     delete slug.dataset.manual;
     $("#filename").hidden = !!item.revision;
-    $(".ds-lede").textContent = pages[file] ? "" : meta.description ?? "";
-    const hero = $(".ds-media");
+    $("#reading .ds-lede").textContent = pages[file] ? "" : meta.description ?? "";
+    const hero = $("#reading .ds-media");
     hero.hidden = !meta.heroImage;
     if (meta.heroImage) hero.src = meta.heroImage;
     hero.alt = meta.heroImageAlt ?? "";
@@ -243,8 +326,9 @@ function openDocument(item) {
 }
 
 function populate() {
-    picker.replaceChildren();
+    picker.replaceChildren(new Option("Projects grid", "grid"));
     for (const item of documents) {
+        if (item.meta.externalUrl) continue;
         if (pages[item.file]) {
             picker.add(new Option(pages[item.file].name, item.file));
             continue;
@@ -257,7 +341,12 @@ function discard() {
     return !dirty || confirm("Discard unsaved edits?");
 }
 picker.onchange = () => {
-    if (!discard()) picker.value = current.file;
+    if (picker.value === "grid") {
+        showGrid();
+        if (!grid) picker.value = current.file;
+        return;
+    }
+    if (!discard()) picker.value = grid ? "grid" : current.file;
     else {
         const next = documents.find(item => item.file === picker.value);
         if (!current.revision) {
@@ -274,7 +363,7 @@ $("#new").onclick = () => {
     documents.unshift(draft);
     populate();
     openDocument(draft);
-    title.focus();
+    (layout.querySelector('[data-field="title"]') ?? title).focus();
 };
 title.oninput = () => {
     title.value = title.value.replace(/\n/g, " ");
@@ -285,10 +374,42 @@ title.oninput = () => {
 };
 slug.oninput = () => { slug.dataset.manual = "yes"; update(); };
 source.oninput = () => update(true);
-$("#raw").onclick = () => { if (view) mode(false); };
-$("#rich").onclick = () => { if (!view) mode(true); };
+$("#projects").onclick = showGrid;
+$("#raw").onclick = () => { if (view) { mode(false); update(); } };
+function switchView(inline) {
+    onPage = inline;
+    if (!view) mode(true);
+    else {
+        display(inline);
+        $("#rich").setAttribute("aria-pressed", String(!inline));
+        if (inline) pageLayout(current, title, fields, view.dom);
+        else {
+            $("#editor").append(view.dom);
+            layout.replaceChildren();
+        }
+    }
+    update();
+}
+$("#rich").onclick = () => switchView(false);
+$("#page").onclick = () => switchView(true);
 save.onclick = async () => {
     if (saving || !dirty) return;
+    if (grid) {
+        saving = layout.inert = picker.disabled = $("#new").disabled = save.disabled = true;
+        let message;
+        try {
+            await saveGrid();
+        } catch (error) {
+            message = pending.keys().next().value.split("/").pop() + " — " + error.message;
+        } finally {
+            saving = layout.inert = picker.disabled = $("#new").disabled = false;
+            populate();
+            picker.value = "grid";
+            gridStatus();
+            if (message) status.textContent = message;
+        }
+        return;
+    }
     saving = picker.disabled = $("#new").disabled = slug.disabled = true;
     update();
     try {
@@ -325,9 +446,10 @@ theme.onchange = () => {
     if (theme.value === "system") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = theme.value;
     localStorage.setItem("ds-theme", theme.value);
+    paint();
 };
 try {
-    documents = (await request("/list")).filter(item => !item.meta.externalUrl);
+    documents = await request("/list");
     documents.sort((a, b) => Number(!!pages[b.file]) - Number(!!pages[a.file]));
     populate();
     openDocument(documents[0]);

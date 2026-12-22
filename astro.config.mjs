@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeImageFigures } from './src/lib/rehype-image-figures.js';
+import { rehypeYoutubeEmbeds } from './src/lib/rehype-youtube-embeds.js';
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,8 +33,9 @@ export default defineConfig({
             // Custom rehype plugin: any Markdown image with a title
             // attribute — `![alt](src "caption")` — is wrapped in a
             // <figure> with a <figcaption>. See
-            // src/lib/rehype-image-figures.js for details.
-            rehypePlugins: [rehypeImageFigures],
+            // src/lib/rehype-image-figures.js for details. Titled YouTube links
+            // become players the same way (src/lib/rehype-youtube-embeds.js).
+            rehypePlugins: [rehypeImageFigures, rehypeYoutubeEmbeds],
         }),
     },
 });

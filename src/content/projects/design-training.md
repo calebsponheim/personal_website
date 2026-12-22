@@ -1,6 +1,6 @@
 ---
-title: "AI Courses and Teaching"
-description: "Courses on designing AI interfaces, using AI in research, and interpreting data."
+title: "NN/G's AI Courses"
+description: "Courses on designing AI interfaces, using AI in research, journey mapping, and interpreting data."
 order: 30
 dateLabel: "2023–present"
 startYear: 2023

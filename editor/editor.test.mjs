@@ -10,7 +10,7 @@ import { chromium, expect } from "@playwright/test";
 test("local editor previews and saves to a disposable copy", { timeout: 30000 }, async t => {
     const cwd = mkdtempSync(resolve(tmpdir(), "website-editor-"));
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
-    for (const path of ["editor", "src/content", "src/copy", "src/pages/about.md", "src/lib", "src/styles", "src/assets/fonts", "public/theme.js", "package.json"]) {
+    for (const path of ["editor", "src/content", "src/copy", "src/pages/about.md", "src/pages/speaking.md", "src/lib", "src/styles", "src/assets/fonts", "src/assets/portrait-square.jpg", "src/components", "src/pages/index.astro", "public/theme.js", "package.json"]) {
         cpSync(path, resolve(cwd, path), { recursive: true });
     }
     symlinkSync(resolve("node_modules"), resolve(cwd, "node_modules"));
@@ -35,6 +35,63 @@ test("local editor previews and saves to a disposable copy", { timeout: 30000 },
     const picker = page.locator("#files");
     await expect(picker).toHaveValue("src/copy/home.md");
     await expect(page.locator("#filename")).toBeHidden();
+    const shot = async name => {
+        if (process.env.EDITOR_SCREENSHOT) await page.screenshot({ path: "/tmp/layout-" + name + ".png" });
+    };
+    await page.evaluate(() => document.fonts.ready);
+    await shot("home");
+    const homeIntro = page.locator('#layout [data-field="intro"]');
+    const originalIntro = await homeIntro.innerText();
+    await homeIntro.fill("Opening");
+    await page.locator("#rich").click();
+    await expect(page.getByLabel("Opening text")).toHaveValue("Opening");
+    await page.getByLabel("Opening text").fill(originalIntro);
+    await page.locator("#page").click();
+    await expect(homeIntro).toHaveText(originalIntro);
+    await page.locator("#projects").click();
+    const rows = page.locator("#layout .ds-content-row");
+    await expect(rows.first()).toBeVisible();
+    await shot("projects");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot("mobile");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const lemon = page.locator('[data-file="src/content/projects/lemon.md"]');
+    const other = page.locator('[data-file="src/content/projects/prove.md"]');
+    const summary = "A longer summary of the work. ".repeat(14).trim();
+    const height = (await lemon.boundingBox()).height;
+    await lemon.locator('[data-field="title"]').fill("New Lemon");
+    await lemon.locator('[data-field="description"]').fill(summary);
+    assert.ok((await lemon.boundingBox()).height > height);
+    await other.locator('[data-field="title"]').fill("Updated PROVE");
+    // Lose the connection after the first row saves. Only the second should need a retry.
+    let attempts = 0;
+    await page.route("**/save", route => ++attempts === 2 ? route.abort() : route.continue());
+    await page.locator("#save").click();
+    await expect(page.locator("#status")).toContainText("Keep this tab open");
+    await expect(page.locator("#save")).toHaveText("Save (1)");
+    await expect(other.locator('[data-field="title"]')).toHaveText("Updated PROVE");
+    await page.locator("#save").click();
+    await expect(page.locator("#status")).toHaveText("On disk");
+    assert.equal(attempts, 3);
+    await page.unroute("**/save");
+    assert.match(readFileSync(resolve(cwd, "src/content/projects/prove.md"), "utf8"), /Updated PROVE/);
+    await lemon.locator("button").click();
+    await expect(page.locator('#layout [data-field="title"]')).toHaveText("New Lemon");
+    await expect(page.locator('#layout [data-field="description"]')).toHaveText(summary);
+    await page.locator('#layout [data-field="description"]').fill("Updated summary");
+    await shot("lemon");
+    await body.locator("p").first().click();
+    await page.keyboard.type("Check body ");
+    await expect(body).toContainText("Check body");
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(body).not.toContainText("Check body");
+    await page.locator("#rich").click();
+    await expect(page.getByLabel("Summary")).toHaveValue("Updated summary");
+    await page.locator("#save").click();
+    await expect(page.locator("#status")).toHaveText("On disk");
+    assert.match(readFileSync(resolve(cwd, "src/content/projects/lemon.md"), "utf8"), /description: "Updated summary"/);
+    await picker.selectOption("src/copy/home.md");
     await expect(body).toHaveCSS("font-family", /Newsreader/);
     await page.locator("#toggle").click();
     await expect(page.locator("#tools")).toBeHidden();
@@ -42,7 +99,7 @@ test("local editor previews and saves to a disposable copy", { timeout: 30000 },
     await expect(page.locator("#tools")).toBeVisible();
     await expect(page.getByLabel("Availability")).toHaveValue("");
     await page.locator("summary").click();
-    await page.getByLabel("Replay tooltip").fill("Replay");
+    await page.getByLabel("Replay link").fill("Replay");
     await page.getByLabel("Availability").fill("Open to new work.");
     await page.getByLabel("Contact heading").fill("Say hello");
     await expect(page.locator("#contact")).toContainText("Say hello");
@@ -68,6 +125,7 @@ test("local editor previews and saves to a disposable copy", { timeout: 30000 },
     assert.match(about, /title: "Updated About"/);
     assert.ok(about.includes("# " + heading + " Updated"));
     await page.reload();
+    await page.locator("#rich").click();
     await expect(page.getByLabel("Availability")).toHaveValue("Open to new work.");
     await picker.selectOption("src/pages/about.md");
     await expect(body.locator("h1")).toHaveText(heading + " Updated");

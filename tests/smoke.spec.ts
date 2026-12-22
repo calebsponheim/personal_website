@@ -11,6 +11,7 @@ test('important public routes respond successfully', async ({ page }) => {
     '/',
     '/about/',
     '/projects/',
+    '/speaking/',
     '/projects/prove/',
     '/blog/',
     '/blog/i-built-my-companys-institutional-ai-agent/',
@@ -67,15 +68,13 @@ test('posts and projects share their own generated 1200×630 cards', async ({ pa
   }
 });
 
-test('the home page links a locally hosted resume and a direct mailto', async ({
+test('the home page links a locally hosted resume and recent work', async ({
   page,
 }) => {
   await page.goto('/');
 
-  await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute(
-    'href',
-    'mailto:caleb.sponheim@gmail.com',
-  );
+  await expect(page.getByRole('link', { name: 'Recent work' })).toHaveAttribute('href', '/projects/');
+  await expect(page.getByRole('link', { name: 'Email Caleb' })).toHaveCount(0);
   await expect(
     page.locator('a[href="/resume/caleb-sponheim-resume.pdf"]'),
   ).toHaveCount(1);
@@ -90,7 +89,8 @@ test('the home page keeps posts and projects off the homepage', async ({ page })
   await page.goto('/');
 
   await expect(page.locator('main a[href^="/blog"]')).toHaveCount(0);
-  await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(0);
+  // One link to the index is fine; individual projects belong on /projects/.
+  await expect(page.locator('main a[href^="/projects/"]:not([href="/projects/"])')).toHaveCount(0);
 });
 
 test('unknown routes use the custom not-found page', async ({ page }) => {
@@ -163,6 +163,7 @@ test('editorial pages reflow at 320px in both system themes', async ({ page }) =
     for (const route of [
       '/',
       '/about/',
+      '/speaking/',
       '/blog/',
       '/tags/',
       '/tags/ai/',
@@ -176,10 +177,13 @@ test('editorial pages reflow at 320px in both system themes', async ({ page }) =
       const dimensions = await page.evaluate(() => ({
         content: document.documentElement.scrollWidth,
         viewport: document.documentElement.clientWidth,
-        headerRows: new Set(Array.from(document.querySelectorAll('.ds-header nav a, .theme-picker label'),
+        linkRows: new Set(Array.from(document.querySelectorAll('.ds-header nav a'),
           element => element.getBoundingClientRect().top)).size,
+        logo: document.querySelector('.brand')!.getBoundingClientRect().top,
+        theme: document.querySelector('.theme-picker')!.getBoundingClientRect().top,
       }));
-      expect(dimensions.headerRows, route).toBe(1);
+      expect(dimensions.linkRows, route).toBe(1);
+      expect(dimensions.theme, route).toBe(dimensions.logo);
       expect(dimensions.content, route).toBeLessThanOrEqual(dimensions.viewport);
       await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);
     }
@@ -195,7 +199,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('[data-project-list] .ds-content-title').first()).toHaveText(/PROVE/);
     await page.getByRole('link', { name: /^PROVE/ }).click();
     await expect(page).toHaveURL(/\/projects\/prove\/$/);
-    await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'location');
+    await expect(page.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('aria-current', 'location');
   });
 });
 
@@ -236,11 +240,11 @@ test('two theme choices follow the device until overridden and can resume follow
   await expect(root).toHaveCSS('color-scheme', 'light');
 });
 
-test('headings use Instrument Serif while navigation and homepage copy stay in Departure Mono', async ({ page }) => {
+test('headings use Instrument Serif while navigation stays in Departure Mono and homepage copy uses Geist Pixel', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('main h1')).toHaveCSS('font-family', /Instrument Serif/);
     await expect(page.locator('.contact h2')).toHaveCSS('font-family', /Instrument Serif/);
-    await expect(page.locator('.intro .ds-lede')).toHaveCSS('font-family', /Departure Mono/);
+    await expect(page.locator('.intro .ds-lede')).toHaveCSS('font-family', /^"?Geist Pixel/);
     await expect(page.locator('header nav')).toHaveCSS('font-family', /Departure Mono/);
     await page.goto('/blog/');
     await expect(page.locator('.ds-content-title').first()).toHaveCSS('font-family', /Instrument Serif/);
@@ -266,7 +270,7 @@ test('flow can pause and respects reduced motion at both widths', async ({ page 
     await page.setViewportSize({ width: 390, height: 800 });
     await expect(flow).toBeVisible();
     await expect(flow).toBeDisabled();
-    await expect(page.locator('.portrait')).toBeHidden();
+    await expect(page.locator('.portrait img')).toBeVisible();
 });
 
 test('homepage intro runs once and skips reduced motion', async ({ page }) => {
@@ -276,13 +280,17 @@ test('homepage intro runs once and skips reduced motion', async ({ page }) => {
     await expect(page.locator('.intro-lines')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('html')).not.toHaveAttribute('data-intro');
-    await page.locator('.brand').click();
+    await expect(page.locator('.brand')).toHaveAttribute('href', '/');
+    const replay = page.getByRole('link', { name: 'Replay intro' });
+    await replay.click();
     await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
     await page.goto('/projects/');
     await expect(page.locator('.brand')).toHaveAttribute('href', '/');
+    await expect(replay).toHaveCount(0);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/?intro=replay');
     await expect(page.locator('html')).not.toHaveAttribute('data-intro');
+    await expect(replay).toBeHidden();
 });
 
 test('every project has a thumbnail or decorative visual', async ({ page }) => {
@@ -302,7 +310,7 @@ test('long-form prose uses Newsreader with real bold emphasis', async ({ page })
     expect(await page.evaluate(async () => (await document.fonts.load('650 20px Newsreader')).length)).toBeGreaterThan(0);
 });
 
-test('mobile intro draws a full-width flow strip beneath the name and closes the footer', async ({ page }) => {
+test('mobile intro pairs the flow field with the portrait beneath the name and closes the footer', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -310,14 +318,16 @@ test('mobile intro draws a full-width flow strip beneath the name and closes the
     await expect(page.locator('.intro-lines')).toHaveCount(0);
     const lines = await page.locator('main h1').evaluate(title => {
         const range = document.createRange();
-        range.selectNodeContents(title.querySelector('a')!);
+        range.selectNodeContents(title);
         return range.getClientRects().length;
     });
     expect(lines).toBe(1);
     const heading = await page.locator('main h1').boundingBox();
     const strip = await page.locator('.flow').boundingBox();
     expect(strip!.y).toBeCloseTo(heading!.y + heading!.height, 0);
-    expect(strip!.width).toBe(heading!.width);
+    const portrait = await page.locator('.portrait').boundingBox();
+    expect(portrait!.y).toBeCloseTo(strip!.y, 0);
+    expect(strip!.width + portrait!.width).toBeCloseTo(heading!.width, 0);
     await expect(page.locator('body')).toHaveCSS('border-bottom-width', '1px');
     await expect(page.locator('.flow')).toBeEnabled();
     await page.reload();
@@ -326,24 +336,41 @@ test('mobile intro draws a full-width flow strip beneath the name and closes the
 
 test('artwork videos are reachable through explicit watch links', async ({ page }) => {
   await page.goto('/projects/interactive-art/');
-  const sectionNav = page.getByRole('navigation', { name: 'On this page' });
-  await sectionNav.getByRole('link', { name: 'Dark', exact: true }).click();
-  await expect(page).toHaveURL(/#dark$/);
   await expect(page.getByRole('link', { name: /watch .+ on youtube/i })).toHaveCount(4);
 });
 
-test('the name replaces the replay logo only at compact widths', async ({ page }) => {
+test('speaking embeds four videos with links to the originals', async ({ page }) => {
+    await page.goto('/speaking/');
+    const videos = page.locator('.video');
+    await expect(videos).toHaveCount(4);
+    for (const video of await videos.all()) {
+        const id = (await video.locator('iframe').getAttribute('src'))!.split('/').pop();
+        await expect(video.locator('iframe')).toHaveAttribute('title', /\S/);
+        await expect(video.locator('figcaption a')).toHaveAttribute('href', `https://www.youtube.com/watch?v=${id}`);
+    }
+});
+
+test('phones hide the project sort control', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/');
-    const name = page.locator('main h1 a');
-    await name.click();
-    await expect(page).toHaveURL(/intro=replay/);
-    await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
-    await page.setViewportSize({ width: 448, height: 844 });
-    await expect(name).not.toHaveAttribute('href');
-    await page.setViewportSize({ width: 320, height: 640 });
-    await expect(name).toHaveAttribute('href', '/?intro=replay');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(name).not.toHaveAttribute('href');
+    await page.goto('/projects/');
+    await expect(page.locator('.sort-bar')).toBeHidden();
+    await page.setViewportSize({ width: 800, height: 844 });
+    await expect(page.locator('.sort-bar')).toBeVisible();
+});
+
+test('article headers keep a small framed picture beside the title', async ({ page }) => {
+    for (const width of [320, 390, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const path of ['/projects/lemon/', '/blog/i-built-my-companys-institutional-ai-agent/']) {
+            await page.goto(path);
+            const title = await page.locator('main h1').boundingBox();
+            const picture = page.locator('header .ds-media');
+            const box = await picture.boundingBox();
+            expect(box!.x, path).toBeGreaterThanOrEqual(title!.x + title!.width);
+            expect(box!.y, path).toBeLessThan(title!.y + title!.height);
+            expect(box!.width, path).toBeLessThanOrEqual(256);
+            await expect(picture).toHaveCSS('border-top-width', '1px');
+            await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
+        }
+    }
 });

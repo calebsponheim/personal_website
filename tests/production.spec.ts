@@ -20,6 +20,7 @@ test('production responses carry security headers, including the 404', async ({ 
         expect(headers['x-content-type-options']).toBe('nosniff');
         expect(headers['x-frame-options']).toBe('DENY');
         expect(headers['content-security-policy']).toContain("script-src 'self' https://static.cloudflareinsights.com;");
+        expect(headers['content-security-policy']).toContain('frame-src https://www.youtube-nocookie.com;');
         expect(headers['content-security-policy']).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     }
 });

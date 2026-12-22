@@ -10,7 +10,6 @@ import portrait from "../assets/portrait-square.jpg";
 import * as homepageCopy from "../copy/home.md";
 
 const RESUME_URL = "/resume/caleb-sponheim-resume.pdf";
-const EMAIL = "caleb.sponheim@gmail.com";
 
 const copy = homepageCopy.frontmatter;
 ---
@@ -20,7 +19,7 @@ const copy = homepageCopy.frontmatter;
     description={copy.description}
 >
     <div class="home">
-        <h1 class="ds-title"><a id="name-replay" data-replay={copy.replayLabel}>{copy.title}</a></h1>
+        <h1 class="ds-title">{copy.title}</h1>
         <button class="flow" type="button" aria-label={copy.flowLabel} disabled>
             <PixelVisual kind="flow" />
         </button>
@@ -31,12 +30,10 @@ const copy = homepageCopy.frontmatter;
 
         <div class="actions">
             <a href={RESUME_URL}>{copy.resumeLabel}</a>
-            <a href={`mailto:${EMAIL}`}>{copy.emailLabel}</a>
+            <a href="/projects/">{copy.workLabel}</a>
         </div>
 
-        {/* Above the fold on desktop, so load it eagerly. Below 48rem the
-            portrait is hidden; the 1px size makes those screens fetch only
-            the smallest candidate instead of the full image. */}
+        {/* Above the fold at every width, so load it eagerly. */}
         <div class="portrait">
             <div class="portrait-render">
                 <Image
@@ -44,7 +41,7 @@ const copy = homepageCopy.frontmatter;
                     loading="eager"
                     alt={copy.portraitAlt}
                     widths={[320, 480, 800]}
-                    sizes="(min-width: 72rem) 404px, (min-width: 48rem) 35vw, 1px"
+                    sizes="(min-width: 72rem) 404px, (min-width: 48rem) 35vw, 50vw"
                 />
                 <svg class="dither" aria-hidden="true" shape-rendering="crispEdges">
                     <pattern id="threshold" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -65,30 +62,23 @@ const copy = homepageCopy.frontmatter;
     </div>
 </Layout>
 
-<script>
-    // Stand in for the replay logo only when the compact header hides it.
-    const name = document.getElementById("name-replay")!;
-    const compact = matchMedia("(width < 28rem) and (prefers-reduced-motion: no-preference)");
-    function syncReplay() {
-        if (compact.matches) {
-            name.setAttribute("href", "/?intro=replay");
-            name.title = name.dataset.replay ?? "";
-        } else {
-            name.removeAttribute("href");
-            name.removeAttribute("title");
-        }
-    }
-    compact.addEventListener("change", syncReplay);
-    syncReplay();
-</script>
-
 <style>
-    #name-replay { color: inherit; text-decoration: none; font: inherit; }
-
     .home {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+            "title title"
+            "flow portrait"
+            "intro intro"
+            "actions actions"
+            "contact contact";
     }
+    .home h1 { grid-area: title; }
+    .intro { grid-area: intro; }
+    .flow { grid-area: flow; }
+    .actions { grid-area: actions; }
+    .portrait { grid-area: portrait; }
+    .contact { grid-area: contact; }
 
     .home > :is(h1, .intro, .contact) {
         padding: var(--inset);
@@ -97,12 +87,26 @@ const copy = homepageCopy.frontmatter;
     }
 
     .intro, .actions a, .contact { border-top: var(--rule); }
-    .portrait, .dither { display: none; }
+    .dither { display: none; }
+
+    .portrait {
+        position: relative;
+        aspect-ratio: 1;
+        border-top: var(--rule);
+        border-left: var(--rule);
+    }
+    .portrait-render, .portrait img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+    }
 
     .flow {
         position: relative;
         display: block;
-        height: clamp(4rem, 20vw, 6rem);
         border: 0;
         border-top: var(--rule);
         padding: 0;
@@ -153,26 +157,8 @@ const copy = homepageCopy.frontmatter;
             grid-template-rows: auto repeat(2, minmax(min(11.5vw, 9rem), 1fr)) auto;
         }
 
-        .home h1 { grid-area: title; }
-        .intro { grid-area: intro; }
-        .flow, .actions, .portrait, .contact { border-left: var(--rule); }
-        .flow { grid-area: flow; height: auto; }
-        .actions { grid-area: actions; }
-        .contact { grid-area: contact; }
-
-        .portrait {
-            display: block;
-            grid-area: portrait;
-            position: relative;
-        }
-        .portrait-render, .portrait img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center top;
-        }
+        .flow, .actions, .contact { border-left: var(--rule); }
+        .portrait { aspect-ratio: auto; border-top: 0; }
     }
 </style>
 

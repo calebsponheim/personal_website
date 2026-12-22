@@ -23,11 +23,15 @@ Build before running the production tests. Playwright starts and stops `wrangler
 
 Run `npm run edit` and open [the local editor](http://127.0.0.1:4322/). It runs independently of Astro dev and only listens on loopback. Stop it with Ctrl+C.
 
+If the editor loses its connection, keep the tab open. Restart `npm run edit` from this directory if the server stopped, then retry **Save** in the same tab. The grid retries only unconfirmed rows. Wait for **On disk** before refreshing.
+
 Choose a blog post, internal project or the homepage, or use **New post** to start a blog draft. Edit the title and body, then use **Save** or Cmd/Ctrl+S to write the Markdown file locally. New posts use the filename shown below the title. Existing filenames stay fixed. The editor warns before discarding edits and refuses to overwrite a file changed on disk.
 
-**Write** supports CommonMark formatting and may normalize Markdown syntax. Use **Markdown** for tables, raw HTML, footnotes and other extended syntax. Add images to the sibling asset folder and insert `![Alt text](./my-post/photo.jpg "Visible caption")` in Markdown. The preview uses Astro's Markdown renderer and the site's editorial styles. Check the complete page in Astro dev before publishing.
+**On page** opens a responsive editing layout. Click the text to edit it in place. **Projects grid** lets you edit titles, summaries and display dates across several rows, including external projects. Save the changed rows before using **Edit page** to work on a project body. Display dates are independent of the numeric years used for sorting. The grid saves files individually and stops on a conflict, keeping unsaved rows marked.
 
-Home and About appear first in the document menu. Edit the About heading directly in the body. Home has separate fields for the opening line, link labels and contact section. Expand **Page details** for browser titles, descriptions and accessibility text. Link destinations and shared navigation stay in the site templates. **Hide formatting** gives you more writing room and remembers your choice.
+**Split** shows the form and rendered preview together. Rich text editing supports CommonMark formatting and may normalize Markdown syntax. Use **Markdown** for tables, raw HTML, footnotes and other extended syntax. Add images to the sibling asset folder and insert `![Alt text](./my-post/photo.jpg "Visible caption")` in Markdown. The preview uses Astro's Markdown renderer and the site's editorial styles. Check the complete page in Astro dev before publishing.
+
+Home, About and Speaking appear first in the document menu. Edit the About heading directly in the body. Home has separate fields for the opening line, link labels and contact section. Expand **Page details** for browser titles, descriptions and accessibility text. Link destinations and shared navigation stay in the site templates. **Hide formatting** gives you more writing room and remembers your choice.
 
 Edit other frontmatter directly in the file. New blog posts have `draft: true`. Remove that flag when ready to publish through the usual pull request.
 

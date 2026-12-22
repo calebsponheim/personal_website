@@ -87,11 +87,11 @@ label textarea {
     color: var(--ds-color-text-primary);
     font: var(--ds-font-size-editorial-subheading)/var(--ds-font-leading-normal) "Newsreader", Georgia, serif;
 }
-#writing .ProseMirror { font-size: var(--ds-font-size-editorial-subheading); }
-#writing .ProseMirror :is(h2,h3,h4), #contact h2 { font-size: var(--ds-font-size-editorial-heading); }
-#writing .ProseMirror :is(h3,h4) { font-size: var(--ds-font-size-editorial-subheading); }
+#writing .sheet .ProseMirror { font-size: var(--ds-font-size-editorial-subheading); }
+#writing .sheet .ProseMirror :is(h2,h3,h4), #contact h2 { font-size: var(--ds-font-size-editorial-heading); }
+#writing .sheet .ProseMirror :is(h3,h4) { font-size: var(--ds-font-size-editorial-subheading); }
 #contact { border-top: var(--line); margin-top: var(--ds-spacing-6); }
-.ds-title:empty, .ds-lede:empty { display: none; }
+#reading .ds-title:empty, #reading .ds-lede:empty { display: none; }
 .bar { flex-wrap: wrap; }
 @media (max-width: 64rem) {
     #count { display: none; }

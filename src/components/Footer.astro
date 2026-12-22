@@ -1,5 +1,8 @@
 ---
 import PixelIcon from "./PixelIcon.astro";
+import { frontmatter as homeCopy } from "../copy/home.md";
+
+const isHome = Astro.url.pathname === "/";
 
 const year = new Date().getFullYear();
 
@@ -13,7 +16,10 @@ const socialLinks = [
 
 <footer class="ds-footer">
     <div class="ds-container">
-        <p>© {year} Caleb Sponheim</p>
+        <p class="legal">
+            <span>© {year} Caleb Sponheim</span>
+            {isHome && <a class="replay ds-action" href="/?intro=replay">{homeCopy.replayLabel}</a>}
+        </p>
         <nav class="ds-nav" aria-label="Social profiles">
             {
                 socialLinks.map((link) => (
@@ -29,6 +35,15 @@ const socialLinks = [
 </footer>
 
 <style>
+    .legal {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: var(--ds-spacing-4);
+    }
+    .replay { color: inherit; font-size: var(--ds-font-size-sm); }
+    /* The intro never plays with reduced motion, so the link would do nothing. */
+    @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
     .ds-footer .ds-nav a {
         gap: var(--ds-spacing-1);
         text-decoration: underline;
