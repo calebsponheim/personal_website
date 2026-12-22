@@ -53,6 +53,14 @@ test('fingerprinted assets are cached long-term and pages are not', async ({ pag
     expect(asset.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
 });
 
+test('missing files are never cached', async ({ request }) => {
+    for (const route of ['/_astro/missing.css', '/this-route-does-not-exist/']) {
+        const response = await request.get(route);
+        expect(response.status(), route).toBe(404);
+        expect(response.headers()['cache-control'], route).toBe('no-store');
+    }
+});
+
 test('internal navigation links reach pages without a redirect', async ({ page, request }) => {
     await page.goto('/this-route-does-not-exist/');
     const hrefs = await page.locator('header nav a, main a[href^="/"]').evaluateAll(

@@ -12,6 +12,13 @@ export default {
             return Response.redirect(url.toString(), 301);
         }
 
-        return env.ASSETS.fetch(request);
+        const response = await env.ASSETS.fetch(request);
+        if (response.status < 400) return response;
+
+        // public/_headers matches paths, not statuses, so a missing /_astro/ file
+        // would be cached for a year. That can happen briefly during a deploy.
+        const uncached = new Response(response.body, response);
+        uncached.headers.set('Cache-Control', 'no-store');
+        return uncached;
     },
 };
