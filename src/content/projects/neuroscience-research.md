@@ -13,16 +13,16 @@ How long can a brain implant keep recording usable signals? Can you tell whether
 [See my publications on Google Scholar](https://scholar.google.com/citations?user=4ITS-ScAAAAJ).
 
 ## Brain-Machine Interfaces
+
 I joined a collaboration between the University of Chicago and the University of Pittsburgh to build brain–machine interfaces that let people with spinal cord injuries control virtual and robotic limbs. As one contributor to a larger collaboration, I helped build the rigs, write code, troubleshoot the virtual reality headsets, and work with our first human participant, Scott.
 
 Brain-machine interfaces were a big part of why I went to graduate school. This was the closest I got to that work, and it was slow, difficult, and dependent on a lot of people working together. Eventually, I had to step back from the project to finish my dissertation.
-
 
 ## NIMH Macaque Template
 
 As a post-baccalaureate fellow at the National Institute of Mental Health, I worked on a small team led by Adam Messinger and Jakob Seidlitz, alongside Daniel Glen, Frank Ye, Kathleen Saleem, David Leopold, and Leslie Ungerleider, to fix a problem that was quietly slowing down an entire field: non-human primate MRI research had no shared standard, so it was hard to combine data across subjects, let alone across labs. We combined 31 individual macaque brain scans into one standardized, high-resolution "average" brainspace, using ANTs for the nonlinear alignment and a set of Python and Bash scripts, built on top of AFNI, to make the whole pipeline usable by other researchers rather than just us.
 
-The result, the NMT, or NIMH Macaque Template, shipped at four times the resolution of the templates it replaced, and was the first to hook directly into AFNI/SUMA for downstream analysis, automatically segmenting gray matter, white matter, and other tissue classes along the way. It's since become the de facto standard for the field: the paper has been cited well over 120 times, and a major update with hierarchical anatomical atlases shipped about a year after I left the project. My own role ran the full width of the work: stakeholder communication, secondary research, writing, and the visualizations that explained it.
+The result, the NMT, or NIMH Macaque Template, shipped at four times the resolution of the templates it replaced, and was the first to hook directly into AFNI/SUMA for downstream analysis, automatically segmenting gray matter, white matter, and other tissue classes along the way. It's since become the de facto standard for the field, and a major update with hierarchical anatomical atlases shipped about a year after I left the project. My own role ran the full width of the work: stakeholder communication, secondary research, writing, and the visualizations that explained it.
 
 ## Array Stability
 
@@ -41,4 +41,3 @@ Acceleration and deceleration corresponded to distinct patterns of brain activit
 ![3D scatter plot of dimensionally-reduced neural population activity, colored by inferred population state](./neuroscience-research/brain-dynamics-population-cloud.webp "A cloud of dimensionally-reduced neural data, colored by population state")
 
 ![Traces of hand-reach trajectories colored by the neural population state active during each reach](./neuroscience-research/brain-dynamics-reach-trajectories.webp "Traces of hand movements, colored by neural population state")
-

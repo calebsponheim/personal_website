@@ -1,5 +1,5 @@
 ---
-title: "Science and Feelings"
+title: "Science and Feelings Podcast"
 description: "Eight conversations with scientist friends about identity, uncertainty, and life in research."
 order: 60
 dateLabel: "2018"

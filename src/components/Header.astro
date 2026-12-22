@@ -15,26 +15,25 @@ const themeChoices = [
     <div class="ds-container">
         <a
             class="brand ds-action"
-            href={isHome ? "/?intro=replay" : "/"}
-            aria-label={isHome ? "Caleb Sponheim — replay intro" : "Caleb Sponheim — home"}
+            href="/"
+            aria-label="Caleb Sponheim — home"
+            aria-current={isHome ? "page" : undefined}
         >
             <Logo />
             {!isHome && <span>Caleb Sponheim</span>}
         </a>
-        <div class="header-controls">
-            <Navigation />
-            <fieldset class="theme-picker" aria-label="Color theme" data-theme-picker hidden>
-                {themeChoices.map(({ value, label, glyph }) => (
-                    <label title={label}>
-                        <input class="ds-sr-only" name="site-theme" type="radio" value={value} />
-                        <svg aria-hidden="true" viewBox="-0.5 -0.5 12 12" shape-rendering="crispEdges">
-                            <path fill="currentColor" d={glyph} />
-                        </svg>
-                        <span class="ds-sr-only">{label}</span>
-                    </label>
-                ))}
-            </fieldset>
-        </div>
+        <Navigation />
+        <fieldset class="theme-picker" aria-label="Color theme" data-theme-picker hidden>
+            {themeChoices.map(({ value, label, glyph }) => (
+                <label title={label}>
+                    <input class="ds-sr-only" name="site-theme" type="radio" value={value} />
+                    <svg aria-hidden="true" viewBox="-0.5 -0.5 12 12" shape-rendering="crispEdges">
+                        <path fill="currentColor" d={glyph} />
+                    </svg>
+                    <span class="ds-sr-only">{label}</span>
+                </label>
+            ))}
+        </fieldset>
     </div>
 </header>
 
@@ -43,13 +42,6 @@ const themeChoices = [
         gap: var(--ds-spacing-3);
         text-decoration: none;
         color: var(--ds-color-text-primary);
-    }
-
-    .header-controls {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        flex: 1;
     }
 
     .theme-picker {
@@ -99,7 +91,7 @@ const themeChoices = [
         align-items: stretch;
     }
 
-    .ds-header .header-controls :global(.ds-nav) {
+    .ds-header :global(.ds-nav) {
         flex: 1;
         gap: 0;
     }
@@ -128,13 +120,14 @@ const themeChoices = [
         border-right: var(--rule);
     }
 
-    @media (width < 28rem) {
-        .brand { display: none; }
-    }
-
-    @media (width < 48rem) {
-        .brand span { display: none; }
+    /* Two rows on phones: logo and theme switch, then the links. */
+    @media (width < 40rem) {
+        .ds-header .brand { flex: 1; border-right: 0; }
+        .ds-header :global(.ds-nav) {
+            order: 1;
+            flex-basis: 100%;
+            border-top: var(--rule);
+        }
         .ds-header :global(.ds-nav a) { flex-basis: auto; padding-block: var(--ds-spacing-1); }
-        .ds-header .theme-picker label { inline-size: var(--ds-spacing-10); }
     }
 </style>

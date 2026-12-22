@@ -1,6 +1,6 @@
 ---
-title: "Lemon"
-description: "I designed and built NN/G’s internal AI agent, which answers staff questions and supports more than 10 live workflows."
+title: "Lemon, NN/G's Institutional AI Agent"
+description: "NN/G’s AI agent and automation platform prioritized an institutional position, reliability, and user agency. A growing platform with over 30 live automations."
 order: 20
 dateLabel: "2026–present"
 startYear: 2026
@@ -19,17 +19,17 @@ I designed and built Lemon using AI-assisted programming, and I maintain it. I w
 
 ## Components
 
-- **Conversational agent:** Available through Slack, Notion, and email, it answers questions about NN/G, searches more than 1,800 published NN/G articles, and cites its sources.
-- **Automation layer:** More than 25 live workflows span every business unit. They proofread content, prepare captions and metadata, reconcile editorial state, evaluate incoming requests, synchronize work across tools, and handle other bounded operational tasks. Some use language models, while others are deliberately deterministic.
+* **Conversational agent:** Available through Slack, Notion, and email, it answers questions about NN/G, searches more than 1,800 published NN/G articles, and cites its sources.
+* **Automation layer:** More than 25 live workflows span every business unit. They proofread content, prepare captions and metadata, reconcile editorial state, evaluate incoming requests, synchronize work across tools, and handle other bounded operational tasks. Some use language models, while others are deliberately deterministic.
 
 ## Safeguards
 
-- Lemon uses separate tools to read data and make changes; in dry-run mode, the tools that make changes are unavailable.
-- Ambiguous or consequential actions require human approval.
-- Every write produces a durable audit record identifying the actor, trigger, action, and outcome.
-- We enforce limits on where draft and private content can appear in code and tests; for example, Lemon filters unpublished drafts before they can reach a log, message, or email.
-- The colleagues who own each workflow can change its rules and quality criteria without rewriting the automation.
-- New workflows begin in dry-run, expose their proposed actions for review, and move to production only after review and approval.
+* Lemon uses separate tools to read data and make changes; in dry-run mode, the tools that make changes are unavailable.
+* Ambiguous or consequential actions require human approval.
+* Every write produces a durable audit record identifying the actor, trigger, action, and outcome.
+* We enforce limits on where draft and private content can appear in code and tests; for example, Lemon filters unpublished drafts before they can reach a log, message, or email.
+* The colleagues who own each workflow can change its rules and quality criteria without rewriting the automation.
+* New workflows begin in dry-run, expose their proposed actions for review, and move to production only after review and approval.
 
 ## Measurement
 

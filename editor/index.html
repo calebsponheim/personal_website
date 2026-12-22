@@ -11,12 +11,15 @@
     <link rel="stylesheet" href="/global.css">
     <link rel="stylesheet" href="/view.css">
     <link rel="stylesheet" href="/editor.css">
+    <link rel="stylesheet" href="/components.css">
+    <link rel="stylesheet" href="/layout.css">
     <script type="module" src="/client.js"></script>
 </head>
 <body class="ds-site">
     <header>
         <span class="brand">Local editor</span>
         <div class="select documents"><select id="files" aria-label="Document"></select></div>
+        <button id="projects">Projects grid</button>
         <button id="new">+ New post</button>
         <span id="status" class="ds-meta" role="status"></span>
         <button id="save" title="Save locally (⌘/Ctrl S)" disabled>Save</button>
@@ -24,13 +27,15 @@
     <main>
         <section aria-label="Editor">
             <div class="bar">
-                <button id="rich" aria-pressed="true">Write</button>
+                <button id="page">On page</button>
+                <button id="rich" aria-pressed="true">Split</button>
                 <button id="raw" aria-pressed="false">Markdown</button>
                 <button id="toggle" aria-controls="tools">Hide formatting</button>
                 <span id="count" class="ds-meta"></span>
             </div>
             <div id="tools" role="group" aria-label="Formatting"></div>
             <div class="scroll" id="writing">
+                <div id="layout" class="ds-main" hidden></div>
                 <div class="sheet">
                     <textarea rows="2" id="title" aria-label="Title" placeholder="Untitled post"></textarea>
                     <label id="filename" hidden>Filename <input id="slug" placeholder="my-first-post">.md</label>
@@ -45,7 +50,7 @@
         <section aria-label="Live preview">
             <div class="bar">
                 <span class="brand">Live preview</span>
-                <div class="select"><select id="theme" aria-label="Theme">
+                <div class="select theme"><select id="theme" aria-label="Theme">
                     <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
                 </select></div>
             </div>
@@ -56,7 +61,7 @@
                     <img class="ds-media" hidden alt="">
                     <div class="ds-prose" id="preview"></div>
                     <div id="contact" hidden>
-                        <p><u data-key="resumeLabel"></u> · <u data-key="emailLabel"></u></p>
+                        <p><u data-key="resumeLabel"></u> · <u data-key="workLabel"></u></p>
                         <h2 data-key="contact"></h2>
                         <p data-key="availability"></p>
                     </div>

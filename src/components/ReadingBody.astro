@@ -1,45 +1,8 @@
----
-interface Props {
-    headings: { depth: number; slug: string; text: string }[];
-}
-
-const sections = Astro.props.headings.filter(({ depth }) => depth === 2);
----
-
 <div class="reading-body">
-    {sections.length >= 3 && (
-        <nav aria-label="On this page">
-            <p class="ds-meta">On this page</p>
-            {sections.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
-        </nav>
-    )}
     <div class="ds-prose"><slot /></div>
 </div>
 
 <style>
     .reading-body { border-top: var(--rule); }
     .ds-prose { padding: var(--inset); max-inline-size: calc(var(--ds-size-container-prose) + 2 * var(--inset)); }
-    nav { border-bottom: var(--rule); }
-    nav p { margin: 0; padding: var(--ds-spacing-4) var(--inset); }
-    nav a {
-        display: flex;
-        align-items: center;
-        min-height: var(--ds-size-control-touch);
-        padding: var(--ds-spacing-3) var(--inset);
-        border-top: var(--rule);
-    }
-    nav a:hover { background: var(--ds-color-surface-hover); }
-
-    @media (min-width: 48rem) {
-        .reading-body:has(nav) {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 35%;
-        }
-        nav { grid-area: 1 / 2; align-self: start; }
-        .reading-body:has(nav) .ds-prose {
-            grid-area: 1 / 1;
-            border-right: var(--rule);
-            max-inline-size: none;
-        }
-    }
 </style>

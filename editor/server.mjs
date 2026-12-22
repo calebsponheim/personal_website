@@ -1,4 +1,4 @@
-import { pages } from "./pages.js";
+import { pages, editableFields } from "./pages.js";
 import { createServer } from "node:http";
 import { globSync, readFileSync, writeFileSync, renameSync, realpathSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
@@ -6,18 +6,31 @@ import { build } from "esbuild";
 import { parseDocument, stringify } from "yaml";
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { rehypeImageFigures } from "../src/lib/rehype-image-figures.js";
+import { rehypeYoutubeEmbeds } from "../src/lib/rehype-youtube-embeds.js";
 
 const port = Number(process.env.EDITOR_PORT || 4322);
 const host = `127.0.0.1:${port}`;
 const processor = await createMarkdownProcessor({
-    rehypePlugins: [rehypeImageFigures],
+    rehypePlugins: [rehypeImageFigures, rehypeYoutubeEmbeds],
     shikiConfig: { theme: "github-light", wrap: true },
 });
 const bundle = await build({
     entryPoints: ["editor/client.js"], bundle: true, write: false, format: "esm",
 });
+// Reuse the components' local layout rules without their scripts or global animation styles.
+const layoutStyles = [
+    ["#layout", "src/pages/index.astro"],
+    ["#layout", "src/components/ContentRow.astro"],
+    ["#layout .reading-body", "src/components/ReadingBody.astro"],
+].map(([scope, file]) => {
+    const css = readFileSync(file, "utf8").match(/<style>([\s\S]*?)<\/style>/)?.[1];
+    if (!css) throw Error("Missing layout styles in " + file);
+    return `@scope (${scope}) { ${css} }`;
+}).join("\n");
 const files = {
     "/": ["text/html", "editor/index.html"],
+    "/portrait.jpg": ["image/jpeg", "src/assets/portrait-square.jpg"],
+    "/layout.css": ["text/css", "editor/layout.css"],
     "/editor.css": ["text/css", "editor/editor.css"],
     "/view.css": ["text/css", "node_modules/prosemirror-view/style/prosemirror.css"],
     "/tokens.css": ["text/css", "src/styles/editorial/tokens.css"],
@@ -25,6 +38,7 @@ const files = {
     "/global.css": ["text/css", "src/styles/global.css"],
     "/assets/fonts/instrument-serif.woff2": ["font/woff2", "src/assets/fonts/instrument-serif.woff2"],
     "/assets/fonts/newsreader-variable.woff2": ["font/woff2", "src/assets/fonts/newsreader-variable.woff2"],
+    "/assets/fonts/geist-pixel.woff2": ["font/woff2", "src/assets/fonts/geist-pixel.woff2"],
     "/theme.js": ["text/javascript", "public/theme.js"],
     "/fonts/DepartureMono-Regular.woff2": ["font/woff2", "src/styles/editorial/fonts/DepartureMono-Regular.woff2"],
 };
@@ -67,7 +81,7 @@ function save({ file, revision, title, body, fields = {} }) {
     if (revision === null) {
         if (typeof file !== "string" || !/^src\/content\/blog\/[a-z0-9]+(-[a-z0-9]+)*\.md$/.test(file)) throw Error("Invalid filename.");
         const pubDate = new Date().toLocaleDateString("sv-SE");
-        const yaml = stringify({ title, pubDate, draft: true });
+        const yaml = stringify({ title, pubDate, draft: true, description: String(fields.description ?? "") });
         writeFileSync(file, `---\n${yaml}---\n\n${body}\n`, { flag: "wx" });
     } else {
         if (!documents().includes(file)) throw Error("Unknown document.");
@@ -75,12 +89,12 @@ function save({ file, revision, title, body, fields = {} }) {
         if (current.revision !== revision) throw Error("File changed on disk. Copy your edits before reloading.");
         let prefix = current.prefix;
         // Work backwards so scalar replacements never shift a later YAML range.
-        const page = pages[file];
+        const page = editableFields(file);
         const allowed = { ...page?.before, ...page?.after, ...page?.details };
         const edits = { title };
         for (const [key, value] of Object.entries(fields)) {
             if (!Object.hasOwn(allowed, key) || typeof value !== "string") throw Error("Unknown page field.");
-            if (!value.trim() && !["availability", "intro", "ending"].includes(key)) {
+            if (!value.trim() && !["availability", "intro", "ending"].includes(key) && (pages[file] || !["description", "dateLabel"].includes(key))) {
                 throw Error(allowed[key] + " cannot be empty.");
             }
             edits[key] = value;
@@ -105,7 +119,11 @@ function save({ file, revision, title, body, fields = {} }) {
             prefix = prefix.slice(0, offset + start) + lead + JSON.stringify(value) + prefix.slice(offset + end);
         }
         const temp = file + "." + randomUUID();
-        writeFileSync(temp, prefix + body + "\n", { flag: "wx" });
+        // Metadata-only edits in the grid must leave the body byte-for-byte intact.
+        const content = body === current.body
+            ? readFileSync(file, "utf8").slice(current.prefix.length)
+            : body + "\n";
+        writeFileSync(temp, prefix + content, { flag: "wx" });
         renameSync(temp, file);
     }
     return read(file);
@@ -123,6 +141,7 @@ createServer(async (req, res) => {
         if (req.headers.host !== host) throw Error("Local access only.");
         const path = decodeURIComponent(new URL(req.url, `http://${host}`).pathname);
         if (req.method === "GET") {
+            if (path === "/components.css") return send("text/css", layoutStyles);
             if (path === "/client.js") return send("text/javascript", bundle.outputFiles[0].contents);
             if (Object.hasOwn(files, path)) {
                 const [type, file] = files[path];

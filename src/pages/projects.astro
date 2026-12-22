@@ -33,11 +33,11 @@ const SORTS = [
 ---
 
 <Layout
-    title="Projects · Caleb Sponheim"
+    title="Work · Caleb Sponheim"
     description="Projects by Caleb Sponheim, including an internal AI agent, courses for UX practitioners, neuroscience research, and light installations."
 >
     <div class="index-head">
-        <h1 class="ds-title">Projects</h1>
+        <h1 class="ds-title">Work</h1>
         {/* Hidden until the script runs — a sort control that can't
             sort is worse than no control at all. */}
         <div class="sort-bar" data-sort-bar hidden>
@@ -177,6 +177,11 @@ const SORTS = [
         align-items: center;
         flex-wrap: wrap;
         gap: var(--ds-spacing-3);
+    }
+
+    /* On phones the control would push the first project down a full row. */
+    @media (width < 48rem) {
+        .index-head .sort-bar { display: none; }
     }
 
     /* Leave room for the longest option when the grid first splits. */

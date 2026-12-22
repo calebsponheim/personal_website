@@ -35,7 +35,7 @@ type Props = {
 };
 const { post, newer, older } = Astro.props;
 
-const { Content, headings } = await render(post);
+const { Content } = await render(post);
 
 const readingMinutes = readingTime(post.body);
 ---
@@ -94,15 +94,15 @@ const readingMinutes = readingTime(post.body);
                     <Image
                         src={post.data.heroImage}
                         alt={post.data.heroImageAlt ?? ""}
-                        widths={[400, 800, 1200, 1600]}
-                        sizes="(min-width: 720px) 720px, 100vw"
+                        widths={[160, 320, 480, 640]}
+                        sizes="(min-width: 48rem) 16rem, 33vw"
                         class="ds-media"
                         loading="eager"
                     />
                 )
             }
         </header>
-        <ReadingBody headings={headings}>
+        <ReadingBody>
             <Content />
         </ReadingBody>
         <footer class="page-end">

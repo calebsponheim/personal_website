@@ -1,5 +1,5 @@
 ---
-title: "NN/G Articles & Videos"
+title: "My NN/G Articles & Videos"
 description: "My NN/G articles and videos on AI behavior, UX research, and statistics."
 order: 40
 dateLabel: "Ongoing"

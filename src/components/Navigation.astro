@@ -6,17 +6,18 @@ function currentFor(href: string) {
     const path = href.replace(/\/$/, "") || "/";
     if (currentPath === path) return "page";
     if (path === "/blog" && readingSection) return "location";
-    if (path !== "/" && currentPath.startsWith(`${path}/`)) return "location";
+    if (currentPath.startsWith(`${path}/`)) return "location";
     return undefined;
 }
 
 // Trailing slashes match the built directory URLs. Without them Cloudflare
 // answers every nav click with a redirect before serving the page.
+// Home is the logo in Header.astro, which keeps these on one row at 320px.
 const links = [
-    { href: "/", label: "Home" },
     { href: "/about/", label: "About" },
-    { href: "/projects/", label: "Projects" },
-    { href: "/blog/", label: "Blog" },
+    { href: "/projects/", label: "Work" },
+    { href: "/speaking/", label: "Speaking" },
+    { href: "/blog/", label: "Writing" },
 ];
 ---
 

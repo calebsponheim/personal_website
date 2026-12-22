@@ -15,6 +15,12 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: "Geist Pixel";
+    src: url("../assets/fonts/geist-pixel.woff2") format("woff2");
+    font-display: swap;
+}
+
 /* Reading pages use proportional type, leaving the homepage and indexes compact. */
 .ds-main > .ds-prose, .reading-page :is(.ds-prose, .ds-lede) {
     font-family: "Newsreader", Georgia, serif;
@@ -78,6 +84,8 @@
 
 .ds-site {
     --ds-color-surface-default: var(--site-surface);
+    /* Sentences on the homepage and indexes. Departure Mono keeps the labels. */
+    --ds-font-family-reading: "Geist Pixel", "Departure Mono", ui-monospace, monospace;
     --rule: 1px solid var(--ds-color-border-default);
     --inset: clamp(var(--ds-spacing-4), 2.5vw, var(--ds-spacing-8));
     max-width: var(--ds-size-container-page);
@@ -129,11 +137,43 @@
 .breadcrumbs, .project-return { border-bottom: var(--rule); }
 .reading-intro { padding: var(--inset); }
 .reading-intro > :last-child { margin-bottom: 0; }
+/* The title and a small framed picture share a row. On phones the summary and
+   date drop to full width beneath them. */
+.reading-page > header:has(.ds-media) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38%;
+}
 .reading-page .ds-media {
+    align-self: start;
+    width: calc(100% - 2 * var(--inset));
+    margin: var(--inset);
+    border: var(--rule);
+}
+@media (width < 48rem) {
+    header:has(.ds-media) > .reading-intro { display: contents; }
+    header:has(.ds-media) .ds-title {
+        margin: 0;
+        padding: var(--inset);
+        border-right: var(--rule);
+    }
+    header:has(.ds-media) .ds-media { grid-area: 1 / 2; }
+    header:has(.ds-media) .reading-intro > :not(.ds-title) {
+        grid-column: 1 / -1;
+        max-inline-size: none;
+        margin: 0;
+        padding: 0 var(--inset) var(--inset);
+    }
+    header:has(.ds-media) .reading-intro > .ds-title + * {
+        padding-top: var(--inset);
+        border-top: var(--rule);
+    }
+}
+.ds-prose .video iframe {
+    display: block;
     width: 100%;
-    max-height: 28rem;
-    object-fit: contain;
-    border-top: var(--rule);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: var(--rule);
 }
 .page-end { border-top: var(--rule); }
 .post-nav:first-child .ds-content-list { border-top: 0; }
@@ -159,21 +199,16 @@
         margin-block: var(--inset);
         border-top: var(--rule);
     }
-    .index-head:has(> :last-child:not([hidden])),
-    .reading-page > header:has(.ds-media) {
+    .index-head:has(> :last-child:not([hidden])) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 35%;
     }
-    .index-head > :last-child, .reading-page .ds-media {
+    .index-head > :last-child {
         border-top: 0;
         border-left: var(--rule);
     }
-    .reading-page > header:has(.ds-media) { grid-auto-rows: minmax(16rem, auto); }
-    .reading-page .ds-media {
-        height: 0;
-        min-height: 100%;
-        max-height: none;
-    }
+    .reading-page > header:has(.ds-media) { grid-template-columns: minmax(0, 1fr) 18rem; }
+    header:has(.ds-media) > .reading-intro { border-right: var(--rule); }
     .post-nav .ds-content-list { display: flex; }
     .post-nav .ds-content-row { flex: 1; border-bottom: 0; }
     .post-nav .ds-content-row + .ds-content-row { border-left: var(--rule); }
@@ -195,7 +230,7 @@
     /* Each heading starts a row alongside its first paragraph. */
     .ds-main > .ds-prose {
         display: grid;
-        grid-template-columns: 35% minmax(0, 1fr);
+        grid-template-columns: 35% repeat(2, minmax(0, 1fr));
         padding: 0;
     }
     .ds-main > .ds-prose > :is(h1, h2) {
@@ -205,13 +240,19 @@
         padding: var(--inset);
     }
     .ds-main > .ds-prose > :not(h1, h2) {
-        grid-column: 2;
+        grid-column: 2 / -1;
         max-inline-size: none;
         margin: 0;
         padding: 0 var(--inset) var(--ds-spacing-5);
         border-left: var(--rule);
     }
-    .ds-main > .ds-prose > h1 { padding-bottom: 0; }
     .ds-main > .ds-prose > :is(h1, h2) + p { padding-top: var(--inset); }
     .ds-main > .ds-prose > h2 + p { border-top: var(--rule); }
+    /* Neighbouring videos pair up. */
+    .ds-main > .ds-prose > .video { grid-column: 2; padding-right: calc(var(--inset) / 2); }
+    .ds-main > .ds-prose > .video + .video {
+        grid-column: 3;
+        border-left: 0;
+        padding-inline: calc(var(--inset) / 2) var(--inset);
+    }
 }
