@@ -1,0 +1,31 @@
+/* The gutter is the rule. Spans and nested grids share a single edge. */
+.ds-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-spacing-px);
+  background: var(--ds-color-border-default);
+}
+.ds-grid-frame { padding: var(--ds-spacing-px); }
+.ds-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ds-grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ds-grid > :where(:not(.ds-grid)), .ds-cell { min-width: 0; background: var(--ds-color-surface-default); }
+.ds-cell { padding: clamp(var(--ds-spacing-4), 3vw, var(--ds-spacing-8)); }
+.ds-cell-bleed { padding: 0; position: relative; }
+.ds-cell-bleed > :is(img, video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ds-cell-double { grid-column: span 2; }
+.ds-cell-full { grid-column: 1 / -1; }
+.ds-grid .ds-grid-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: var(--ds-size-control-touch);
+  padding: var(--ds-spacing-3);
+  outline-offset: calc(-1 * var(--ds-spacing-1));
+}
+.ds-grid-action:hover { background: var(--ds-color-surface-hover); }
+.ds-grid .ds-grid-action[aria-current] { box-shadow: inset 0 calc(-1 * var(--ds-spacing-0-5)) currentColor; }
+@media (width <= 48rem) {
+  .ds-grid-stack { grid-template-columns: minmax(0, 1fr); }
+  .ds-grid-stack > .ds-cell-double { grid-column: auto; }
+}

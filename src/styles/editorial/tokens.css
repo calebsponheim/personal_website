@@ -3,25 +3,25 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --ds-color-surface-default: #e0e3e4; /* Panel background: matte grey (e-ink), black (amber). */
-  --ds-color-surface-subtle: #e0e3e4; /* Same as the panel: an instrument display has one background. Set areas apart with borders or inversion. */
-  --ds-color-surface-raised: #e0e3e4; /* Same as the panel: floating layers are bordered, not tinted or shadowed. */
+  --ds-color-surface-default: #e5e7e8; /* Panel background: matte grey (e-ink), black (amber). */
+  --ds-color-surface-subtle: #e5e7e8; /* Same as the panel: an instrument display has one background. Set areas apart with borders or inversion. */
+  --ds-color-surface-raised: #e5e7e8; /* Same as the panel: floating layers are bordered, not tinted or shadowed. */
   --ds-color-surface-hover: #d1d4d6; /* Hover fill for neutral controls (secondary and ghost buttons). Distinct from every surface, so feedback shows on any of them. */
   --ds-color-surface-pressed: #b6b9bb; /* Pressed fill for neutral controls. One step past hover. */
   --ds-color-surface-overlay: rgba(16, 19, 21, 0.4); /* Scrim behind modal layers. */
   --ds-color-text-primary: #25282a; /* Body copy and borders of the main frame (ink level 3). */
   --ds-color-text-muted: #575a5b; /* Labels, descriptions, placeholders (ink level 2). */
   --ds-color-text-disabled: #8d9091; /* Disabled labels (ink at 40%). Exempt from contrast rules (WCAG 1.4.3). */
-  --ds-color-text-on-accent: #e0e3e4; /* Text cut out of an inverted block (the panel color on full ink). */
-  --ds-color-text-on-danger: #e0e3e4; /* Text cut out of an inverted danger block. */
+  --ds-color-text-on-accent: #e5e7e8; /* Text cut out of an inverted block (the panel color on full ink). */
+  --ds-color-text-on-danger: #e5e7e8; /* Text cut out of an inverted danger block. */
   --ds-color-text-danger: #101315; /* Errors and destructive copy, in full ink. The display has one ink: pair it with a word or a mark, never rely on it. */
   --ds-color-text-accent: #101315; /* Links, live values and active state (ink level 4). */
   --ds-color-text-success: #101315; /* Success text, in full ink. Pair with a word or mark. */
-  --ds-color-text-on-success: #e0e3e4; /* Text on an inverted success block. */
+  --ds-color-text-on-success: #e5e7e8; /* Text on an inverted success block. */
   --ds-color-text-warning: #101315; /* Warning text, in full ink. Pair with a word or mark. */
-  --ds-color-text-on-warning: #e0e3e4; /* Text on an inverted warning block. */
+  --ds-color-text-on-warning: #e5e7e8; /* Text on an inverted warning block. */
   --ds-color-text-info: #101315; /* Info text, in full ink. Pair with a word or mark. */
-  --ds-color-text-on-info: #e0e3e4; /* Text on an inverted info block. */
+  --ds-color-text-on-info: #e5e7e8; /* Text on an inverted info block. */
   --ds-color-border-default: #575a5b; /* Frames, card outlines and dividers (ink level 2, as the workout app draws its cards). NOT for control boundaries. */
   --ds-color-border-strong: #25282a; /* Boundaries of interactive controls and main frames (ink level 3, meets 3:1, WCAG 1.4.11). */
   --ds-color-border-danger: #101315; /* Invalid control boundary, in full ink. */
@@ -96,10 +96,11 @@
   --ds-size-grid-64: 16rem; /* 64 grid pixels, for sizing a pixel visual's plot at its reference slots (w-grid-64, h-grid-64). */
   --ds-size-grid-128: 32rem; /* 128 grid pixels, for sizing a pixel visual's plot at its reference slots (w-grid-128, h-grid-128). */
   --ds-size-grid-pixel: 0.25rem; /* One grid pixel of a pixel visual: three font pixels at text-base (w-grid-pixel). The visual reads it from a probe and rounds it to whole device pixels. */
-  --ds-font-family-reading: 'Departure Mono', ui-monospace, 'SF Mono', Menlo, monospace; /* Departure Mono for editorial headings and continuous prose. */
+  --ds-font-family-reading: Newsreader, Georgia, serif; /* Newsreader for sustained reading. */
   --ds-font-family-sans: 'Departure Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --ds-font-family-mono: 'Departure Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --ds-font-size-reading: 1.125rem; /* Editorial prose and summaries. */
+  --ds-font-family-display: 'Instrument Serif', Georgia, serif; /* Instrument Serif for editorial titles and headings. */
+  --ds-font-size-reading: 1.25rem; /* Long-form public writing. */
   --ds-font-size-editorial-subheading: 1.375rem; /* Editorial section and content row titles. */
   --ds-font-size-editorial-heading: 2rem; /* Minimum editorial page title size. */
   --ds-font-size-editorial-display: 3.5rem; /* Maximum editorial page title size. */
@@ -113,7 +114,8 @@
   --ds-font-weight-regular: 400; /* The only weight Departure Mono has. */
   --ds-font-weight-medium: 400; /* Same as regular: emphasis comes from ink level and inversion, not weight. */
   --ds-font-weight-semibold: 400; /* Same as regular: emphasis comes from ink level and inversion, not weight. */
-  --ds-font-leading-reading: 1.7; /* Line spacing for sustained reading. */
+  --ds-font-weight-emphasis: 650; /* Newsreader strong emphasis. */
+  --ds-font-leading-reading: 1.55; /* Line spacing for sustained reading. */
   --ds-font-leading-tight: 1.2;
   --ds-font-leading-snug: 1.25;
   --ds-font-leading-normal: 1.5;
@@ -121,6 +123,11 @@
   --ds-motion-duration-fast: 0.1s; /* Micro-interactions (hover, press). */
   --ds-motion-duration-base: 0.15s; /* Overlays entering/leaving. */
   --ds-motion-duration-slow: 0.25s; /* Large surface transitions. */
+  --ds-motion-duration-trace: 0.35s; /* Editorial trace sequence. */
+  --ds-motion-duration-type: 0.55s; /* Editorial type sequence. */
+  --ds-motion-duration-blink: 0.05s; /* Editorial blink sequence. */
+  --ds-motion-duration-refresh: 0.65s; /* Editorial refresh sequence. */
+  --ds-motion-duration-emerge: 3s; /* Editorial emerge sequence. */
   --ds-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-motion-easing-enter: cubic-bezier(0.2, 0, 0, 1);
   --ds-z-base: 0; /* In-flow content. */

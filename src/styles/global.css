@@ -3,49 +3,29 @@
    export restyles the whole site. */
 
 @font-face {
-    font-family: "Instrument Serif";
-    src: url("../assets/fonts/instrument-serif.woff2") format("woff2");
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Newsreader";
-    src: url("../assets/fonts/newsreader-variable.woff2") format("woff2");
-    font-weight: 200 800;
-    font-display: swap;
-}
-
-@font-face {
     font-family: "Geist Pixel";
     src: url("../assets/fonts/geist-pixel.woff2") format("woff2");
     font-display: swap;
 }
 
-/* Reading pages use proportional type, leaving the homepage and indexes compact. */
-.ds-main > .ds-prose, .reading-page :is(.ds-prose, .ds-lede) {
-    font-family: "Newsreader", Georgia, serif;
-    font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.25rem);
-    line-height: 1.55;
+/* The system's reading type, kept under other names because .ds-site gives the
+   reading tokens to the homepage and indexes. */
+:root {
+    --site-prose-family: var(--ds-font-family-reading);
+    --site-prose-size: var(--ds-font-size-reading);
+    --site-prose-leading: var(--ds-font-leading-reading);
 }
 
-:is(.ds-main, .reading-body) > .ds-prose :is(strong, b) {
-    font-weight: 650;
-    background: transparent;
-    color: inherit;
-    padding: 0;
+/* Reading pages use proportional type, leaving the homepage and indexes compact. */
+.ds-main > .ds-prose, .reading-page :is(.ds-prose, .ds-lede) {
+    font-family: var(--site-prose-family);
+    font-size: clamp(1.1875rem, 1.1rem + 0.4vw, var(--site-prose-size));
+    line-height: var(--site-prose-leading);
 }
 
 .ds-site main :is(h1, h2, h3, h4, h5, h6, .ds-content-title) {
-    font-family: "Instrument Serif", serif;
+    font-family: var(--ds-font-family-display);
     letter-spacing: normal;
-}
-
-/* Keep the exported palette intact and brighten only the light surface. */
-:root {
-    --site-surface: light-dark(
-        color-mix(in srgb, var(--ds-color-surface-default) 84%, white),
-        var(--ds-color-surface-default)
-    );
 }
 
 /* Link-styled buttons, matching the system's Button (`ui/button`): primary is
@@ -83,9 +63,10 @@
 .button-secondary:active { background: var(--ds-color-surface-pressed); }
 
 .ds-site {
-    --ds-color-surface-default: var(--site-surface);
     /* Sentences on the homepage and indexes. Departure Mono keeps the labels. */
     --ds-font-family-reading: "Geist Pixel", "Departure Mono", ui-monospace, monospace;
+    --ds-font-size-reading: 1.125rem;
+    --ds-font-leading-reading: 1.7;
     --rule: 1px solid var(--ds-color-border-default);
     --inset: clamp(var(--ds-spacing-4), 2.5vw, var(--ds-spacing-8));
     max-width: var(--ds-size-container-page);
@@ -128,7 +109,11 @@
 .ds-content-copy .ds-content-title, .ds-prose h2 {
     font-size: var(--ds-font-size-editorial-heading);
 }
-.ds-content-summary { max-inline-size: var(--ds-size-container-prose); }
+.ds-content-summary {
+    max-inline-size: var(--ds-size-container-prose);
+    font-family: var(--ds-font-family-reading);
+    font-size: var(--ds-font-size-reading);
+}
 
 .breadcrumbs, .project-return, .back-link {
     margin: 0;
