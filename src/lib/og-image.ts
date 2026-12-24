@@ -2,7 +2,7 @@ import type { OGImageOptions } from "astro-og-canvas";
 
 const OG_BACKGROUND = "./src/assets/og-grid.png";
 const OG_FONTS = [
-    "./src/assets/fonts/instrument-serif.woff2",
+    "./src/styles/editorial/fonts/instrument-serif.woff2",
     "./src/styles/editorial/fonts/DepartureMono-Regular.woff2",
     "./src/assets/fonts/inter-variable.woff2",
 ];

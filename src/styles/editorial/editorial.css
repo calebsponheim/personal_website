@@ -5,6 +5,18 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./fonts/instrument-serif.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("./fonts/newsreader-variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 .ds-site {
   margin: 0;
   background: var(--ds-color-surface-default);
@@ -68,7 +80,7 @@
 .ds-title, .ds-prose > h1 {
   max-inline-size: var(--ds-size-container-prose);
   margin: 0 0 var(--ds-spacing-6);
-  font-family: var(--ds-font-family-reading);
+  font-family: var(--ds-font-family-display);
   font-size: clamp(var(--ds-font-size-editorial-heading), 5.8vw, var(--ds-font-size-editorial-display));
   font-weight: var(--ds-font-weight-regular);
   line-height: var(--ds-font-leading-tight);
@@ -91,20 +103,11 @@
 .ds-prose :where(p, ul, ol, blockquote, pre, figure) { margin-block: 0 var(--ds-spacing-5); }
 .ds-prose :where(h2, h3, h4, h5, h6) {
   margin-block: var(--ds-spacing-10) var(--ds-spacing-3);
-  font-family: inherit;
+  font-family: var(--ds-font-family-display);
   line-height: var(--ds-font-leading-snug);
   font-weight: var(--ds-font-weight-regular);
 }
-/* One weight, no synthesis: strong emphasis is inverted, as Key is; light emphasis is a dotted underline
-   (links are solid). */
-.ds-prose :where(strong, b) {
-  font-weight: var(--ds-font-weight-regular);
-  padding-inline: 0.15em;
-  background: var(--ds-color-accent-primary);
-  color: var(--ds-color-text-on-accent);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
+.ds-prose :where(strong, b) { font-weight: var(--ds-font-weight-emphasis); }
 .ds-prose :where(em, i) { font-style: normal; text-decoration: underline dotted; text-underline-offset: 0.19em; }
 .ds-prose h2 { font-size: var(--ds-font-size-editorial-subheading); }
 .ds-prose :where(h3, h4, h5, h6) { font-size: var(--ds-font-size-reading); }
@@ -148,10 +151,10 @@
 .ds-content-copy { flex: 1 1 var(--ds-size-container-editorial-media); min-inline-size: 0; max-inline-size: var(--ds-size-container-prose); }
 .ds-content-title {
   margin: 0;
-  font: var(--ds-font-size-editorial-subheading)/var(--ds-font-leading-snug) var(--ds-font-family-reading);
+  font: var(--ds-font-size-editorial-subheading)/var(--ds-font-leading-snug) var(--ds-font-family-display);
   text-wrap: pretty;
 }
-.ds-content-summary { margin: var(--ds-spacing-2) 0 0; color: var(--ds-color-text-primary); font: var(--ds-font-size-reading)/var(--ds-font-leading-normal) var(--ds-font-family-reading); }
+.ds-content-summary { margin: var(--ds-spacing-2) 0 0; color: var(--ds-color-text-primary); font: var(--ds-font-size-base)/var(--ds-font-leading-normal) var(--ds-font-family-mono); }
 .ds-content-row .ds-meta { margin: var(--ds-spacing-1) 0 0; }
 .ds-content-row .ds-row-media { display: block; flex: 0 1 var(--ds-size-container-editorial-media); min-inline-size: 0; inline-size: 100%; max-inline-size: 100%; block-size: auto; }
 
@@ -169,4 +172,56 @@
   .ds-site { background: Canvas; color: CanvasText; color-scheme: light; }
   .ds-site a, .ds-site .ds-meta, .ds-site figcaption { color: inherit; }
   .ds-header, .ds-footer, .ds-skip { display: none; }
+}
+
+[data-grain] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  ::highlight(ds-untyped) { color: transparent; }
+  [data-sequence] {
+    --refresh-delay: calc(var(--ds-motion-duration-trace) + var(--ds-motion-duration-type));
+    animation: ds-trace var(--ds-motion-duration-trace) linear;
+  }
+  [data-sequence] [data-blink] {
+    animation: ds-blink var(--ds-motion-duration-blink) var(--ds-motion-duration-trace) step-end;
+  }
+  [data-sequence] [data-refresh] { isolation: isolate; }
+  [data-sequence] [data-refresh]::before, [data-sequence] [data-refresh]::after,
+  [data-sequence] [data-grain] {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    animation: ds-palette var(--ds-motion-duration-refresh) var(--refresh-delay) step-end both;
+  }
+  [data-sequence] [data-refresh]::before {
+    z-index: 1;
+    background: light-dark(var(--ds-color-surface-default), var(--ds-color-accent-primary));
+    mix-blend-mode: multiply;
+  }
+  [data-sequence] [data-refresh]::after {
+    z-index: 2;
+    background: light-dark(var(--ds-color-accent-primary), var(--ds-color-surface-default));
+    mix-blend-mode: lighten;
+  }
+  [data-sequence] [data-grain] { animation-name: ds-grain; background: var(--ds-color-surface-default); }
+  [data-sequence] [data-refresh] > div {
+    animation: ds-refresh var(--ds-motion-duration-refresh) var(--refresh-delay) step-end both;
+  }
+}
+@keyframes ds-trace {
+  from { clip-path: polygon(0 0, 0 0, 0 0); }
+  to { clip-path: polygon(0 0, 200% 0, 0 200%); }
+}
+@keyframes ds-blink { from { opacity: 0; } }
+@keyframes ds-palette { 0%, 100% { opacity: 0; } 1% { opacity: 1; } }
+@keyframes ds-grain { 0% { opacity: .42; } 68% { opacity: .22; } 100% { opacity: 0; } }
+@keyframes ds-refresh {
+  0% { opacity: 0; }
+  1%, 48% { opacity: 1; filter: grayscale(1) contrast(15) invert(1); }
+  25%, 68% { opacity: 1; filter: grayscale(1) contrast(15); }
+  86% { opacity: 1; filter: grayscale(1); }
+  100% { opacity: 1; filter: none; }
 }
