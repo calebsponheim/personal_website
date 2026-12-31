@@ -47,6 +47,7 @@ After merging, verify the Cloudflare build and [live site](https://calebsponheim
 
 - Review Dependabot PRs weekly. Compatible npm updates are grouped; major upgrades remain separate. GitHub Actions updates and security fixes also receive PRs. Do not auto-merge failed checks.
 - The npm overrides keep SVGO and its selector engine on the patched `css-what` release. Remove them once upstream resolves `css-what` 8.1.0 or newer, then rerun the dependency audit.
+- The `ws` override gives Wrangler's local runtime (`miniflare`) the release that fixes four denial-of-service advisories. Remove it once `miniflare` depends on `ws` 8.23.4 or newer.
 - Keep Node, npm, `.node-version`, and this setup guide aligned when updating tooling. Cloudflare Builds and GitHub Actions read the same Node version file.
 - Review the résumé, contact and external links, project dates, and domain renewal settings quarterly.
 - Cloudflare Web Analytics is automatically injected. The CSP permits only its documented script and reporting hosts in addition to this site's resources; application scripts stay external.
