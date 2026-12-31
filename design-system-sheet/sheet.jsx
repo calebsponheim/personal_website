@@ -69,7 +69,7 @@ function Display() {
     return (
         <>
             <div className="relative h-grid-64 bg-surface md:h-grid-128">
-                <Ambient key={kind} kind={kind} fill speed={speed} density={density} seed={seed} motion="continuous" paused={!moving} emerge={kind === "flow"} />
+                <Ambient key={kind} kind={kind} fill frameRate={60} speed={speed} density={density} seed={seed} motion="continuous" paused={!moving} emerge={kind === "flow"} />
             </div>
             <div className="grid grid-cols-1 items-start gap-6 bg-surface p-5 md:grid-cols-2 lg:grid-cols-4">
                 <div className="flex flex-col gap-2 md:col-span-2 lg:col-span-4">
@@ -119,7 +119,7 @@ function Instruments({ now }) {
             trend: seq(16, (i) => wave(i + 5)),
         };
     }, [level, now]);
-    const shared = { observedAt: now, plotClassName: CARD };
+    const shared = { frameRate: 60, observedAt: now, plotClassName: CARD };
     return (
         <>
             <div className="grid items-center gap-6 bg-surface p-5 md:grid-cols-3">
@@ -143,7 +143,7 @@ function Instruments({ now }) {
                 <Cell title="BarChart"><BarChart data={data.week} caption="This week" unit="logged" categoryLabel="Day" valueLabel="Logged" /></Cell>
                 <Cell title="RatioGrid"><Visual visual="RatioGrid" caption="Checks" data={data.ratio} {...shared} /></Cell>
                 <Cell title="DitherGauge and Meter">
-                    <Visual visual="DitherGauge" caption="Tank" data={data.gauge} live={live} observedAt={now} plotClassName="w-full h-grid-12" />
+                    <Visual visual="DitherGauge" caption="Tank" data={data.gauge} live={live} frameRate={60} observedAt={now} plotClassName="w-full h-grid-12" />
                     <Meter label="Tank" value={level} />
                 </Cell>
             </div>

@@ -20,7 +20,7 @@ const { kind } = Astro.props;
 </style>
 
 <script>
-    import { draw } from "../lib/pixel-visuals";
+    import { draw, frameRate } from "../lib/pixel-visuals";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-visual]")) {
         const ctx = canvas.getContext("2d");
@@ -34,6 +34,7 @@ const { kind } = Astro.props;
                 if (!width || !height) return;
                 canvas.width = Math.round(width / 2);
                 canvas.height = Math.round(height / 2);
+                if (!visible) paint();
                 update();
             }).observe(button);
         }
@@ -42,25 +43,64 @@ const { kind } = Astro.props;
         draw(ctx, canvas.dataset.visual!, 0, initialize ? 0 : 1);
         let visible = false;
         let paused = false;
+        // Seconds it has been moving on screen, and when that was last counted (null while it stands still).
         let time = 0;
-        let timer: number | undefined;
+        let last: number | null = null;
+        let cancel = () => {};
+        let nextFrame = 0;
+        let ink: string | undefined;
 
         // Decorative thumbnails settle after a short preview. Hover or focus replays motion.
-        function update() {
-            clearTimeout(timer);
-            if (!visible || document.hidden || !ctx) return;
+        const moving = () => visible && !document.hidden && !paused && !reduced.matches
+            && (!!button || time < 4 || !!link?.matches(":hover, :focus"));
+
+        function count() {
+            const now = performance.now();
+            if (last !== null) time += (now - last) / 1000;
+            last = now;
+        }
+
+        function paint() {
             // The field can continue developing after the page intro finishes.
             const growth = initialize && !reduced.matches && !paused
                 ? Math.min(1, Math.max(0, (time - 0.55) / 3))
                 : 1;
-            draw(ctx, canvas.dataset.visual!, time, growth);
-            const active = button || time < 4 || link?.matches(":hover, :focus");
-            if (!paused && !reduced.matches && active) {
-                timer = window.setTimeout(() => {
-                    time += 0.1;
-                    update();
-                }, 100);
+            draw(ctx!, canvas.dataset.visual!, time, growth, ink ??= getComputedStyle(canvas).color);
+        }
+
+        function step() {
+            count();
+            paint();
+            next();
+        }
+
+        // Follows the display, up to 60 frames a second; a texture too large for that is drawn at 10.
+        function next() {
+            cancel();
+            if (!moving()) {
+                last = null;
+                return;
             }
+            last ??= performance.now();
+            if (frameRate(canvas.dataset.visual!, canvas.width * canvas.height) === 10) {
+                const timer = window.setTimeout(step, Math.max(0, last + 100 - performance.now()));
+                cancel = () => clearTimeout(timer);
+                return;
+            }
+            const frame = requestAnimationFrame((now) => {
+                if (now < nextFrame - 4) return next();
+                nextFrame = Math.max(nextFrame, now - 1000 / 60) + 1000 / 60;
+                step();
+            });
+            cancel = () => cancelAnimationFrame(frame);
+        }
+
+        /** Something other than time changed: draw it now, then move or stop to match. */
+        function update() {
+            if (last !== null) count();
+            ink = undefined;
+            if (visible && !document.hidden) paint();
+            next();
         }
 
         function sync() {
@@ -74,14 +114,14 @@ const { kind } = Astro.props;
             update();
         }
         button?.addEventListener("click", () => { paused = !paused; sync(); });
-        link?.addEventListener("pointerenter", update);
-        link?.addEventListener("focus", update);
+        for (const event of ["pointerenter", "pointerleave", "focus", "blur"]) link?.addEventListener(event, update);
         reduced.addEventListener("change", sync);
         document.addEventListener("visibilitychange", update);
         new MutationObserver(update).observe(document.documentElement, { attributeFilter: ["data-theme"] });
         matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
-        new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting;
+        new IntersectionObserver((entries) => {
+            // A quick scroll can deliver several at once: the last is how things stand.
+            visible = entries.at(-1)!.isIntersecting;
             update();
         }).observe(canvas);
         sync();

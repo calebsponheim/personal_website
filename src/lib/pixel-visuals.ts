@@ -10,11 +10,33 @@ function noise(...values: number[]) {
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-export function draw(ctx: CanvasRenderingContext2D, kind: string, t: number, growth = 1) {
+// The most cells a texture worked out cell by cell may have at 60 frames a
+// second, from the shared system (SMOOTH_CELLS in its lib/pixel/ambient.ts).
+const SMOOTH_CELLS = 12_800;
+
+/** Frames a second for a texture: the mosaic's tiles change in place, and large fields take too long to draw. */
+export const frameRate = (kind: string, cells: number) =>
+    kind === "mosaic" || ((kind === "flow" || kind === "contours") && cells > SMOOTH_CELLS) ? 10 : 60;
+
+export function draw(ctx: CanvasRenderingContext2D, kind: string, t: number, growth = 1, ink = getComputedStyle(ctx.canvas).color) {
     const { width: w, height: h } = ctx.canvas;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = getComputedStyle(ctx.canvas).color;
+    ctx.fillStyle = ink;
     const dot = (x: number, y: number, size = 1) => ctx.fillRect(x, y, size, size);
+    // For thousands of single cells: `set` marks them all, then `finish` colors them in one go.
+    const cells = () => {
+        const image = ctx.createImageData(w, h);
+        const on = new Uint32Array(image.data.buffer);
+        return {
+            set: (x: number, y: number) => { on[y * w + x] = 0xffffffff; },
+            finish: () => {
+                ctx.putImageData(image, 0, 0);
+                ctx.globalCompositeOperation = "source-in";
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = "source-over";
+            },
+        };
+    };
 
     if (kind === "stars") {
         for (let i = 0; i < 96; i++) {
@@ -46,32 +68,47 @@ export function draw(ctx: CanvasRenderingContext2D, kind: string, t: number, gro
     } else if (kind === "contours") {
         // Trace the boundaries between successive elevation bands.
         const above = new Int16Array(w);
+        const { set, finish } = cells();
         for (let y = 0; y < h; y++) {
             let left = 0;
             for (let x = 0; x < w; x++) {
                 const u = x / 22 + t * 0.08, v = y / 19;
                 const band = floor(4 * (sin(u + sin(v)) + cos(v + cos(u + t * 0.15)) + 0.5 * sin(2 * u - v)));
-                if ((x && band !== left) || (y && band !== above[x])) dot(x, y);
+                if ((x && band !== left) || (y && band !== above[x])) set(x, y);
                 above[x] = left = band;
             }
         }
+        finish();
     } else {
         // Pan through a warped wave field. The threshold lattice stays still
         // while the broad gradients underneath it drift and change shape.
+        const { set, finish } = cells();
+        const rows = Array.from({ length: h }, (_, y) => {
+            const v = y / h * 3.5 - t * 0.08;
+            return { v, cosV: cos(v), sinV: sin(v) };
+        });
         for (let x = 0; x < w; x++) {
             const u = x / w * 6 + t * 0.29;
             const bend = 1.4 * sin(u * 0.85 + t * 0.11);
+            const [cosBend, sinBend] = [cos(bend * 0.5), sin(bend * 0.5)];
             for (let y = 0; y < h; y++) {
-                const v = y / h * 3.5 - t * 0.08;
-                const a = sin(u + 1.6 * cos(v + bend * 0.5));
+                const { v, cosV, sinV } = rows[y];
+                // cos(v + bend / 2), from its two halves.
+                const a = sin(u + 1.6 * (cosV * cosBend - sinV * sinBend));
                 const b = cos(1.7 * v + bend + 0.8 * a + t * 0.16);
-                const ink = 0.42 + 0.29 * a + 0.32 * b;
-                // Let adjacent crests develop at slightly different times.
-                const front = 0.48 * x / w + 0.32 * y / h + 0.1 * (1 + sin(u + b));
-                const p = Math.max(0, Math.min(1, (growth - 0.35 * front) / 0.65));
-                const density = p * p * (3 - 2 * p);
-                if (ink * density > (bayer[(y % 4) * 4 + x % 4] + 0.5) / 16) dot(x, y);
+                const level = 0.42 + 0.29 * a + 0.32 * b;
+                const threshold = (bayer[(y % 4) * 4 + x % 4] + 0.5) / 16;
+                // Growing only ever takes ink away, so most empty cells are settled here.
+                if (level <= threshold) continue;
+                if (growth < 1) {
+                    // Let adjacent crests develop at slightly different times.
+                    const front = 0.48 * x / w + 0.32 * y / h + 0.1 * (1 + sin(u + b));
+                    const p = Math.max(0, Math.min(1, (growth - 0.35 * front) / 0.65));
+                    if (level * p * p * (3 - 2 * p) <= threshold) continue;
+                }
+                set(x, y);
             }
         }
+        finish();
     }
 }
