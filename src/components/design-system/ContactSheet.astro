@@ -1,8 +1,10 @@
 ---
-// The live contact sheet on /projects/design-system/. The three sheet files are
+// The live contact sheet on /projects/design-system/. The sheet files are
 // generated: see design-system-sheet/build.mjs. A shadow root keeps the system's
 // Tailwind styles and this site's styles apart; the --ds-* tokens still inherit
-// through it, so the sheet follows the page's theme.
+// through it, so the sheet follows the page's theme. Browsers ignore @property in
+// a shadow root, so the page registers the properties the sheet's controls move.
+import "./sheet-properties.css";
 import { Image } from "astro:assets";
 import todayDark from "../../content/projects/design-system/today-dark.webp";
 import todayLight from "../../content/projects/design-system/today-light.webp";

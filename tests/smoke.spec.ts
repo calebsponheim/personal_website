@@ -146,6 +146,28 @@ test('the design system contact sheet goes live and its controls drive the visua
   expect(errors).toEqual([]);
 });
 
+test('a switch in the contact sheet glides instead of jumping', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/projects/design-system/');
+  const sheet = page.locator('[data-contact-sheet]');
+  await sheet.scrollIntoViewIfNeeded();
+  await expect(sheet.locator('[inert]')).toHaveCount(0);
+  const control = sheet.getByRole('switch', { name: 'Live', exact: true });
+  await control.scrollIntoViewIfNeeded();
+  const places = await control.evaluate(async (track) => {
+    const thumb = track.firstElementChild!;
+    const seen = new Set([thumb.getBoundingClientRect().x]);
+    (track as HTMLElement).click();
+    for (const end = performance.now() + 500; performance.now() < end;) {
+      await new Promise(requestAnimationFrame);
+      seen.add(thumb.getBoundingClientRect().x);
+    }
+    return seen.size;
+  });
+  // Both ends and at least one place between.
+  expect(places).toBeGreaterThan(2);
+});
+
 test('a chosen sort survives a fresh page load', async ({ page }) => {
   await page.goto('/projects/?sort=oldest');
 
@@ -290,6 +312,36 @@ test('flow can pause and respects reduced motion at both widths', async ({ page 
     await expect(flow).toBeVisible();
     await expect(flow).toBeDisabled();
     await expect(page.locator('.portrait img')).toBeVisible();
+});
+
+test('project thumbnails follow the display for four seconds, then rest', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    // Counts how often each kind of texture is drawn: every drawing starts by clearing its canvas.
+    await page.addInitScript(() => {
+        const draws: Record<string, number[]> = {};
+        Object.assign(window, { draws });
+        const clear = CanvasRenderingContext2D.prototype.clearRect;
+        CanvasRenderingContext2D.prototype.clearRect = function (...box) {
+            (draws[this.canvas.dataset.visual ?? ''] ??= []).push(performance.now());
+            clear.apply(this, box);
+        };
+    });
+    await page.goto('/projects/');
+    const canvases = page.locator('canvas[data-visual]');
+    await canvases.first().scrollIntoViewIfNeeded();
+    const kind = await canvases.first().getAttribute('data-visual');
+    const times = () => page.evaluate((k) => (window as unknown as { draws: Record<string, number[]> }).draws[k!], kind);
+    await page.waitForTimeout(5500);
+    const seen = await times();
+    // The preview is four seconds of real time, however many frames it took.
+    const span = seen.at(-1)! - seen.find((_, i) => i > 0)!;
+    expect(span).toBeGreaterThan(3500);
+    expect(span).toBeLessThan(5000);
+    const onPage = await page.locator(`canvas[data-visual="${kind}"]`).count();
+    if (kind === 'mosaic') expect(seen.length).toBeLessThan(50 * onPage);
+    else expect(seen.length).toBeGreaterThan(80);
+    await page.waitForTimeout(500);
+    expect((await times()).length).toBe(seen.length);
 });
 
 test('homepage intro runs once and skips reduced motion', async ({ page }) => {
